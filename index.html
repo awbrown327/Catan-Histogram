@@ -20,9 +20,9 @@
        ===================================================================== */
     :root {
       --app-bg: #f6efe2;
-      --surface: rgba(255, 252, 245, 0.92);
+      --surface: rgba(255, 252, 245, 0.93);
       --surface-solid: #fffcf5;
-      --surface-alt: rgba(245, 236, 218, 0.85);
+      --surface-alt: rgba(245, 236, 218, 0.88);
       --border: #dfd1b8;
       --border-strong: #c8b491;
       --text: #291d12;
@@ -32,6 +32,7 @@
       --header-text: #fffbeb;
       --accent: #b45309;
       --accent-hover: #d97706;
+      --accent-soft: #fef3c7;
       --crimson: #b91c1c;
       --crimson-soft: #fee2e2;
       --robber: #334155;
@@ -49,9 +50,9 @@
 
     body.dark {
       --app-bg: #111827;
-      --surface: rgba(24, 32, 48, 0.90);
+      --surface: rgba(24, 32, 48, 0.92);
       --surface-solid: #182030;
-      --surface-alt: rgba(31, 41, 61, 0.88);
+      --surface-alt: rgba(31, 41, 61, 0.90);
       --border: #334155;
       --border-strong: #475569;
       --text: #f8fafc;
@@ -61,6 +62,7 @@
       --header-text: #fef3c7;
       --accent: #f59e0b;
       --accent-hover: #fbbf24;
+      --accent-soft: rgba(245, 158, 11, 0.2);
       --crimson: #f87171;
       --crimson-soft: rgba(239, 68, 68, 0.22);
       --robber: #94a3b8;
@@ -121,13 +123,13 @@
       z-index: 2;
       display: flex;
       flex-direction: column;
+      height: 100vh;
       height: 100dvh;
       max-width: 720px;
       margin: 0 auto;
       overflow: hidden;
     }
 
-    /* Subtle hex pattern backdrop when no custom image */
     body:not(.has-custom-bg) .app {
       background-image:
         radial-gradient(circle at 20% 20%, rgba(245, 158, 11, 0.08), transparent 45%),
@@ -138,11 +140,11 @@
     .topbar {
       background: var(--header-bg);
       color: var(--header-text);
-      padding: calc(10px + var(--safe-top)) 12px 10px;
+      padding: calc(9px + var(--safe-top)) 10px 9px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
       z-index: 20;
@@ -151,25 +153,25 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       min-width: 0;
     }
 
     .brand-hex {
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       background: rgba(254, 243, 199, 0.18);
       border: 1.5px solid rgba(254, 243, 199, 0.45);
-      border-radius: 9px;
+      border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
+      font-size: 15px;
       flex-shrink: 0;
     }
 
     .brand-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       letter-spacing: -0.02em;
       white-space: nowrap;
@@ -200,20 +202,29 @@
       border: 1px solid rgba(255, 255, 255, 0.24);
       background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
-      border-radius: 10px;
-      height: 34px;
-      padding: 0 9px;
-      font-size: 13px;
+      border-radius: 9px;
+      height: 33px;
+      padding: 0 8px;
+      font-size: 12px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
       cursor: pointer;
+      transition: background 0.15s, opacity 0.15s, transform 0.08s;
     }
-    .top-btn:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.25); }
-    .top-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
-    .top-btn.square { width: 34px; padding: 0; font-size: 15px; }
+    .top-btn:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.26); }
+    .top-btn:disabled { opacity: 0.38; cursor: default; transform: none; }
+    .top-btn.square { width: 33px; padding: 0; font-size: 15px; }
+    .top-btn.expected-icon.on {
+      background: rgba(59, 130, 246, 0.38);
+      border-color: rgba(147, 197, 253, 0.85);
+      box-shadow: 0 0 0 1px rgba(147, 197, 253, 0.35);
+    }
+    .top-btn.expected-icon:not(.on) {
+      opacity: 0.55;
+    }
     .top-btn.install-btn {
       background: #f59e0b;
       border-color: #fde68a;
@@ -228,8 +239,8 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 8px 10px 6px;
+      gap: 7px;
+      padding: 7px 10px 6px;
       min-height: 0;
       overflow-y: auto;
     }
@@ -238,11 +249,11 @@
     .ticker-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 7px 10px;
+      border-radius: 13px;
+      padding: 6px 10px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
       backdrop-filter: blur(6px);
     }
@@ -300,7 +311,7 @@
       gap: 5px;
       overflow-x: auto;
       scrollbar-width: none;
-      min-height: 24px;
+      min-height: 23px;
     }
     .recent-strip::-webkit-scrollbar { display: none; }
 
@@ -312,11 +323,11 @@
     }
 
     .recent-chip {
-      min-width: 24px;
-      height: 24px;
+      min-width: 23px;
+      height: 23px;
       padding: 0 6px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -345,75 +356,138 @@
     /* Histogram Card */
     .chart-card {
       flex: 1;
-      min-height: 220px;
+      min-height: 240px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 10px 10px 8px;
+      padding: 8px 10px 8px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       backdrop-filter: blur(6px);
       position: relative;
     }
 
+    /* Chart Header: Left = 4-Player Diamond Timer | Right = Mini Dice + Roll Button */
     .chart-header {
       display: flex;
-      align-items: center;
+      align-items: stretch;
       justify-content: space-between;
       gap: 8px;
       flex-shrink: 0;
     }
 
-    .chart-left-controls {
+    /* 4-Player Diamond Turn Timer (Upper Left) */
+    .diamond-timer-btn {
+      position: relative;
+      flex: 1;
+      max-width: 218px;
+      min-width: 170px;
+      height: 98px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 0;
+      cursor: pointer;
+      display: block;
+      overflow: hidden;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .diamond-timer-btn:active {
+      transform: scale(0.985);
+      border-color: var(--accent);
+    }
+
+    .diamond-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .diamond-center-pip {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--surface-solid);
+      border: 1.5px solid var(--border-strong);
       display: flex;
       align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-
-    /* Larger Tactile Roll 2d6 Button */
-    .roll-btn {
-      border: none;
-      background: linear-gradient(135deg, #d97706 0%, #b45309 60%, #92400e 100%);
-      color: #ffffff;
-      border-radius: 13px;
-      padding: 10px 16px;
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      box-shadow: 0 3px 0 #78350f, 0 5px 14px rgba(146, 64, 14, 0.32);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: transform 0.08s, box-shadow 0.08s;
-    }
-    .roll-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #78350f, 0 2px 6px rgba(146, 64, 14, 0.25);
-    }
-
-    .expected-toggle {
-      border: 1.5px solid var(--border-strong);
-      background: var(--surface-alt);
+      justify-content: center;
+      font-size: 10px;
       color: var(--text-muted);
-      border-radius: 11px;
-      padding: 7px 10px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      pointer-events: none;
+      z-index: 2;
     }
-    .expected-toggle.on {
-      border-color: var(--expected-line);
-      background: rgba(59, 130, 246, 0.14);
-      color: var(--expected-line);
+    .diamond-center-pip.running {
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
-    /* Upper-Right Mini Dice Badge */
+    .d-node {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: var(--surface-solid);
+      border: 1.5px solid var(--border);
+      min-width: 60px;
+      max-width: 78px;
+      z-index: 3;
+      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .d-node.pos-0 { top: 4px; left: 50%; transform: translateX(-50%); }
+    .d-node.pos-1 { right: 5px; top: 50%; transform: translateY(-50%); }
+    .d-node.pos-2 { bottom: 4px; left: 50%; transform: translateX(-50%); }
+    .d-node.pos-3 { left: 5px; top: 50%; transform: translateY(-50%); }
+
+    .d-node.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.24);
+    }
+
+    .d-name {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+      max-width: 68px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .d-node.active .d-name { color: var(--accent); }
+
+    .d-time {
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      line-height: 1.15;
+    }
+    .d-node.active .d-time { color: var(--text); }
+
+    /* Upper-Right Stacked Dice Controls */
+    .dice-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+      min-width: 112px;
+    }
+
     .mini-dice-badge {
       border: 1.5px solid var(--border-strong);
       background: var(--surface-solid);
@@ -421,14 +495,15 @@
       padding: 5px 8px;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       cursor: pointer;
-      flex-shrink: 0;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
       transition: transform 0.2s, border-color 0.2s;
+      height: 40px;
     }
     .mini-dice-badge.empty {
-      opacity: 0.55;
+      opacity: 0.6;
       cursor: default;
     }
     .mini-dice-badge.pulse {
@@ -437,7 +512,7 @@
     }
     @keyframes badgePop {
       0% { transform: scale(1); }
-      45% { transform: scale(1.18); }
+      45% { transform: scale(1.16); }
       100% { transform: scale(1); }
     }
 
@@ -466,7 +541,7 @@
     .mini-pip.red { background: #dc2626; }
 
     .mini-sum {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 900;
       font-variant-numeric: tabular-nums;
       color: var(--text);
@@ -475,14 +550,38 @@
     }
     .mini-sum.crimson { color: var(--crimson); }
 
+    /* Tactile Roll Button (Right below Mini Dice Badge) */
+    .roll-btn {
+      flex: 1;
+      border: none;
+      background: linear-gradient(135deg, #d97706 0%, #b45309 60%, #92400e 100%);
+      color: #ffffff;
+      border-radius: 13px;
+      padding: 10px 14px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      box-shadow: 0 3px 0 #78350f, 0 5px 14px rgba(146, 64, 14, 0.30);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+    .roll-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #78350f, 0 2px 6px rgba(146, 64, 14, 0.24);
+    }
+
     /* Histogram Canvas Area */
     .chart-stage {
       flex: 1;
-      min-height: 145px;
+      min-height: 118px;
       position: relative;
       display: flex;
       flex-direction: column;
-      padding-top: 14px;
+      padding-top: 10px;
     }
 
     .bars-area {
@@ -547,7 +646,7 @@
       font-variant-numeric: tabular-nums;
       color: var(--text);
       margin-bottom: 2px;
-      min-height: 14px;
+      min-height: 13px;
       line-height: 1.1;
     }
 
@@ -572,7 +671,7 @@
       display: grid;
       grid-template-columns: repeat(11, 1fr);
       gap: 4px;
-      padding: 4px 2px 0;
+      padding: 3px 2px 0;
       text-align: center;
       flex-shrink: 0;
     }
@@ -597,13 +696,13 @@
     .x-dots.crimson { color: var(--crimson); opacity: 0.85; }
 
     .detail-strip {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--text-muted);
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 6px 10px;
+      padding: 5px 9px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -619,7 +718,7 @@
       padding: 8px 10px calc(10px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       flex-shrink: 0;
       backdrop-filter: blur(8px);
       z-index: 15;
@@ -632,8 +731,8 @@
     }
 
     .chit-btn {
-      width: 52px;
-      height: 52px;
+      width: 50px;
+      height: 50px;
       border-radius: 50%;
       border: 2px solid var(--chit-border);
       background: var(--chit-bg);
@@ -651,7 +750,7 @@
     }
 
     @media (max-width: 375px) {
-      .chit-btn { width: 46px; height: 46px; }
+      .chit-btn { width: 45px; height: 45px; }
       .chits-row { gap: 6px; }
     }
 
@@ -661,7 +760,7 @@
     }
 
     .chit-num {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 900;
       line-height: 1;
       font-variant-numeric: tabular-nums;
@@ -734,7 +833,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      gap: 15px;
       transform: scale(0.92);
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
     }
@@ -744,10 +843,7 @@
       border-color: #64748b;
     }
 
-    .dice-overlay.open .dice-card {
-      transform: scale(1);
-    }
-
+    .dice-overlay.open .dice-card { transform: scale(1); }
     .dice-overlay.shrinking .dice-card {
       transform: translate(38vw, -36vh) scale(0.16);
       opacity: 0;
@@ -776,15 +872,10 @@
       grid-template-rows: repeat(3, 1fr);
       padding: 13px;
       gap: 6px;
-      transform: rotate(0deg);
     }
 
-    .big-die.rolling-1 {
-      animation: tumbleLeft 0.65s cubic-bezier(0.25, 0.9, 0.3, 1.12);
-    }
-    .big-die.rolling-2 {
-      animation: tumbleRight 0.65s cubic-bezier(0.25, 0.9, 0.3, 1.12);
-    }
+    .big-die.rolling-1 { animation: tumbleLeft 0.65s cubic-bezier(0.25, 0.9, 0.3, 1.12); }
+    .big-die.rolling-2 { animation: tumbleRight 0.65s cubic-bezier(0.25, 0.9, 0.3, 1.12); }
 
     @keyframes tumbleLeft {
       0% { transform: translate(-24px, -28px) rotate(-260deg) scale(0.75); }
@@ -813,10 +904,7 @@
       transform: scale(0.6);
       transition: opacity 0.08s, transform 0.1s;
     }
-    .big-pip.on {
-      opacity: 1;
-      transform: scale(1);
-    }
+    .big-pip.on { opacity: 1; transform: scale(1); }
     .big-pip.red {
       background: radial-gradient(circle at 35% 30%, #ef4444 0%, #991b1b 85%);
       width: 21px;
@@ -824,8 +912,8 @@
     }
 
     .sum-chit {
-      width: 96px;
-      height: 96px;
+      width: 94px;
+      height: 94px;
       border-radius: 50%;
       border: 3px solid #c5ad82;
       background: radial-gradient(circle at 35% 30%, #fffdf7 0%, #f5e6c8 100%);
@@ -835,12 +923,8 @@
       align-items: center;
       justify-content: center;
       color: #291d12;
-      transition: transform 0.2s;
     }
-    .sum-chit.crimson {
-      border-color: #dc2626;
-      color: #b91c1c;
-    }
+    .sum-chit.crimson { border-color: #dc2626; color: #b91c1c; }
     .sum-chit.robber {
       background: radial-gradient(circle at 35% 30%, #475569 0%, #1e293b 100%);
       border-color: #94a3b8;
@@ -849,7 +933,7 @@
     }
 
     .sum-chit-num {
-      font-size: 42px;
+      font-size: 40px;
       font-weight: 900;
       line-height: 1;
       font-variant-numeric: tabular-nums;
@@ -864,7 +948,7 @@
     .dice-breakdown {
       font-size: 14px;
       font-weight: 800;
-      opacity: 0.82;
+      opacity: 0.85;
       text-align: center;
       font-variant-numeric: tabular-nums;
     }
@@ -894,7 +978,7 @@
     .countdown-text {
       font-size: 11px;
       font-weight: 700;
-      opacity: 0.7;
+      opacity: 0.72;
       font-variant-numeric: tabular-nums;
     }
 
@@ -928,7 +1012,7 @@
       border-color: rgba(255, 255, 255, 0.2);
     }
 
-    /* Modals (Art Customizer & Reset) */
+    /* Modals (Turn Timer, Art Customizer, Reset) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -944,7 +1028,8 @@
 
     .modal {
       width: 100%;
-      max-width: 400px;
+      max-width: 410px;
+      max-height: 88dvh;
       background: var(--surface-solid);
       color: var(--text);
       border-radius: 18px;
@@ -956,7 +1041,7 @@
     }
 
     .modal-head {
-      padding: 14px 16px;
+      padding: 13px 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -973,9 +1058,10 @@
 
     .modal-body {
       padding: 14px 16px;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
     .modal-foot {
@@ -1004,6 +1090,98 @@
     .setting-label { font-size: 14px; font-weight: 800; }
     .setting-sub { font-size: 11px; color: var(--text-muted); line-height: 1.35; }
 
+    /* Turn Timer Modal Rows */
+    .timer-player-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+    }
+    .timer-player-row.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .corner-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      width: 34px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .timer-name-input {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-solid);
+      color: var(--text);
+      padding: 0 9px;
+      font-size: 14px;
+      font-weight: 700;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .timer-name-input:focus { outline: none; border-color: var(--accent); }
+
+    .timer-readout {
+      font-size: 15px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      min-width: 48px;
+      text-align: right;
+      color: var(--text);
+    }
+
+    .timer-set-btn {
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-solid);
+      color: var(--text);
+      border-radius: 9px;
+      height: 34px;
+      padding: 0 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .timer-set-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .timer-controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .checkbox-row input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+    }
+
     .btn {
       border: 1.5px solid var(--border-strong);
       background: var(--surface-solid);
@@ -1024,7 +1202,6 @@
       border-color: #dc2626;
       color: #ffffff;
     }
-    .btn.full { width: 100%; }
 
     .switch {
       position: relative;
@@ -1058,7 +1235,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(140px + var(--safe-bottom));
+      bottom: calc(136px + var(--safe-bottom));
       transform: translateX(-50%) translateY(16px);
       background: #1c1917;
       color: #ffffff;
@@ -1089,8 +1266,9 @@
       </div>
       <div class="topbar-actions">
         <button class="top-btn install-btn" id="installBtn" type="button">⬇ Install</button>
+        <button class="top-btn square expected-icon on" id="expectedToggleBtn" type="button" title="Toggle Expected Distribution Line">📈</button>
         <button class="top-btn square" id="soundBtn" type="button" title="Toggle Dice Sound">🔊</button>
-        <button class="top-btn" id="undoBtn" type="button" disabled title="Undo Last Roll">↩ Undo</button>
+        <button class="top-btn" id="undoBtn" type="button" disabled title="Undo Last Roll">↩</button>
         <button class="top-btn square" id="artBtn" type="button" title="Art & Style">🎨</button>
         <button class="top-btn square" id="resetBtn" type="button" title="Clear Rolls">🗑</button>
       </div>
@@ -1104,22 +1282,46 @@
           <div class="insights-row" id="insightsRow"></div>
         </div>
         <div class="recent-strip" id="recentStrip">
-          <span class="recent-label">Tap a Catan chit below or press Roll 2d6</span>
+          <span class="recent-label">Tap a Catan chit below or press Roll</span>
         </div>
       </section>
 
       <!-- Histogram Card -->
       <section class="chart-card">
         <div class="chart-header">
-          <div class="chart-left-controls">
-            <button class="roll-btn" id="rollDiceBtn" type="button">🎲 Roll 2d6</button>
-            <button class="expected-toggle on" id="expectedToggleBtn" type="button">📈 Expected</button>
-          </div>
-          <button class="mini-dice-badge empty" id="miniDiceBadge" type="button" title="Tap to enlarge last roll">
-            <div class="mini-die" id="miniDie1"></div>
-            <div class="mini-die" id="miniDie2"></div>
-            <span class="mini-sum" id="miniSum">—</span>
+          <!-- Upper Left: 4-Player Diamond Turn Timer -->
+          <button class="diamond-timer-btn" id="diamondTimerBtn" type="button" title="Tap to edit player names or control timers">
+            <svg class="diamond-bg-svg" viewBox="0 0 220 98" preserveAspectRatio="none" aria-hidden="true">
+              <polygon points="110,16 184,49 110,82 36,49" fill="none" stroke="var(--border-strong)" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.75" />
+            </svg>
+            <div class="diamond-center-pip" id="diamondCenterPip">⏱</div>
+            <div class="d-node pos-0" id="dNode0">
+              <span class="d-name" id="dName0">Player 1</span>
+              <span class="d-time" id="dTime0">0:00</span>
+            </div>
+            <div class="d-node pos-1" id="dNode1">
+              <span class="d-name" id="dName1">Player 2</span>
+              <span class="d-time" id="dTime1">0:00</span>
+            </div>
+            <div class="d-node pos-2" id="dNode2">
+              <span class="d-name" id="dName2">Player 3</span>
+              <span class="d-time" id="dTime2">0:00</span>
+            </div>
+            <div class="d-node pos-3" id="dNode3">
+              <span class="d-name" id="dName3">Player 4</span>
+              <span class="d-time" id="dTime3">0:00</span>
+            </div>
           </button>
+
+          <!-- Upper Right: Mini Dice Result stacked above Roll Button -->
+          <div class="dice-stack">
+            <button class="mini-dice-badge empty" id="miniDiceBadge" type="button" title="Tap to enlarge last roll">
+              <div class="mini-die" id="miniDie1"></div>
+              <div class="mini-die" id="miniDie2"></div>
+              <span class="mini-sum" id="miniSum">—</span>
+            </button>
+            <button class="roll-btn" id="rollDiceBtn" type="button">🎲 Roll</button>
+          </div>
         </div>
 
         <div class="chart-stage">
@@ -1137,7 +1339,7 @@
 
         <div class="detail-strip" id="detailStrip">
           <span>Tap any bar to compare actual vs. expected odds</span>
-          <span style="color: var(--expected-line);">━ Expected (2d6)</span>
+          <span style="color: var(--expected-line);">━ Expected</span>
         </div>
       </section>
     </main>
@@ -1174,6 +1376,27 @@
       <div class="dice-actions">
         <button class="dice-btn primary" id="rollAgainBtn" type="button">🎲 Roll Again</button>
         <button class="dice-btn secondary" id="minimizeDiceBtn" type="button">Minimize</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4-Player Turn Timer Editor Modal -->
+  <div class="modal-backdrop" id="timerModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="timerModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="timerModalTitle">⏱ Player Turn Timers</h2>
+        <button class="modal-x" data-close="timerModal" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-sub">Each roll automatically shifts the clock clockwise (Top → Right → Bottom → Left). Edit names or tap a player to set their turn:</div>
+        <div id="timerRowsWrap" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div class="timer-controls-row">
+          <button class="btn primary" id="timerPauseBtn" type="button">⏸ Pause Clock</button>
+          <button class="btn" id="timerResetBtn" type="button">↺ Reset Timers</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" data-close="timerModal" type="button">Done</button>
       </div>
     </div>
   </div>
@@ -1231,6 +1454,10 @@
       </div>
       <div class="modal-body">
         <p class="setting-sub" style="font-size:13px; margin:0;">This clears all recorded rolls and resets the histogram back to zero.</p>
+        <label class="checkbox-row">
+          <input type="checkbox" id="resetTimersCheck" checked />
+          <span>Also reset player timers to 0:00</span>
+        </label>
       </div>
       <div class="modal-foot">
         <button class="btn" data-close="resetModal" type="button">Cancel</button>
@@ -1243,14 +1470,15 @@
 
   <script>
     (() => {
-      const STORAGE_KEY = 'catan_roll_histogram_pwa_v1';
+      const STORAGE_KEY = 'catan_roll_histogram_pwa_v2';
       const AUTO_SHRINK_MS = 15000;
+      const CORNER_LABELS = ['Top', 'Right', 'Bot', 'Left'];
+      const DEFAULT_PLAYERS = ['Player 1', 'Player 2', 'Player 3', 'Player 4'];
 
-      // Exact 2d6 ways out of 36 (triangular distribution: +1/36 up to 7, -1/36 down to 12)
+      // Exact two-die probability ways out of 36 (linear triangular peak at 7)
       const WAYS = { 2:1, 3:2, 4:3, 5:4, 6:5, 7:6, 8:5, 9:4, 10:3, 11:2, 12:1 };
       const DOTS = { 2:'•', 3:'••', 4:'•••', 5:'••••', 6:'•••••', 7:'ROBBER', 8:'•••••', 9:'••••', 10:'•••', 11:'••', 12:'•' };
 
-      // 3x3 grid indices (0..8) for die faces 1..6
       const PIP_MAP = {
         1: [4],
         2: [0, 8],
@@ -1262,28 +1490,49 @@
 
       function defaultState() {
         return {
-          rolls: [], // array of { sum: 2..12, d1: 1..6|null, d2: 1..6|null }
+          rolls: [], // { sum, d1, d2, prevPlayer, prevRunning }
           showExpected: true,
           darkMode: false,
           soundOn: true,
           bgDataUrl: '',
-          bgDim: 35
+          bgDim: 35,
+          players: [...DEFAULT_PLAYERS],
+          timersMs: [0, 0, 0, 0],
+          activePlayer: null, // 0..3 or null before first roll
+          timerRunning: false,
+          turnStartedAt: null
         };
       }
 
       function safeLoad() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('catan_roll_histogram_pwa_v1');
           if (!raw) return defaultState();
           const p = JSON.parse(raw);
-          const base = defaultState();
+          const players = Array.isArray(p.players) && p.players.length === 4
+            ? p.players.map((nm, i) => (typeof nm === 'string' && nm.trim()) ? nm.trim() : DEFAULT_PLAYERS[i])
+            : [...DEFAULT_PLAYERS];
+          const timersMs = Array.isArray(p.timersMs) && p.timersMs.length === 4
+            ? p.timersMs.map(v => (typeof v === 'number' && Number.isFinite(v) && v >= 0) ? v : 0)
+            : [0, 0, 0, 0];
+          const activePlayer = (Number.isInteger(p.activePlayer) && p.activePlayer >= 0 && p.activePlayer <= 3)
+            ? p.activePlayer : null;
+          const timerRunning = Boolean(p.timerRunning) && activePlayer !== null;
+          const turnStartedAt = (timerRunning && typeof p.turnStartedAt === 'number' && Number.isFinite(p.turnStartedAt))
+            ? p.turnStartedAt : (timerRunning ? Date.now() : null);
+
           return {
             rolls: Array.isArray(p.rolls) ? p.rolls.filter(r => r && r.sum >= 2 && r.sum <= 12) : [],
             showExpected: p.showExpected !== undefined ? Boolean(p.showExpected) : true,
             darkMode: Boolean(p.darkMode),
             soundOn: p.soundOn !== undefined ? Boolean(p.soundOn) : true,
             bgDataUrl: typeof p.bgDataUrl === 'string' ? p.bgDataUrl : '',
-            bgDim: Number.isFinite(p.bgDim) ? Math.min(80, Math.max(0, p.bgDim)) : 35
+            bgDim: Number.isFinite(p.bgDim) ? Math.min(80, Math.max(0, p.bgDim)) : 35,
+            players,
+            timersMs,
+            activePlayer,
+            timerRunning,
+            turnStartedAt
           };
         } catch (e) {
           return defaultState();
@@ -1294,7 +1543,6 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
-          // If custom background exceeded quota, save without bgDataUrl
           try {
             const slim = { ...state, bgDataUrl: '' };
             localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
@@ -1320,6 +1568,7 @@
       const bgArtLayer = document.getElementById('bgArtLayer');
       const bgArtDimmer = document.getElementById('bgArtDimmer');
       const installBtn = document.getElementById('installBtn');
+      const expectedToggleBtn = document.getElementById('expectedToggleBtn');
       const soundBtn = document.getElementById('soundBtn');
       const undoBtn = document.getElementById('undoBtn');
       const artBtn = document.getElementById('artBtn');
@@ -1329,12 +1578,17 @@
       const insightsRow = document.getElementById('insightsRow');
       const recentStrip = document.getElementById('recentStrip');
 
-      const rollDiceBtn = document.getElementById('rollDiceBtn');
-      const expectedToggleBtn = document.getElementById('expectedToggleBtn');
+      const diamondTimerBtn = document.getElementById('diamondTimerBtn');
+      const diamondCenterPip = document.getElementById('diamondCenterPip');
+      const dNodes = [0, 1, 2, 3].map(i => document.getElementById('dNode' + i));
+      const dNames = [0, 1, 2, 3].map(i => document.getElementById('dName' + i));
+      const dTimes = [0, 1, 2, 3].map(i => document.getElementById('dTime' + i));
+
       const miniDiceBadge = document.getElementById('miniDiceBadge');
       const miniDie1 = document.getElementById('miniDie1');
       const miniDie2 = document.getElementById('miniDie2');
       const miniSum = document.getElementById('miniSum');
+      const rollDiceBtn = document.getElementById('rollDiceBtn');
 
       const barsArea = document.getElementById('barsArea');
       const expectedSvg = document.getElementById('expectedSvg');
@@ -1356,6 +1610,11 @@
       const rollAgainBtn = document.getElementById('rollAgainBtn');
       const minimizeDiceBtn = document.getElementById('minimizeDiceBtn');
 
+      const timerModal = document.getElementById('timerModal');
+      const timerRowsWrap = document.getElementById('timerRowsWrap');
+      const timerPauseBtn = document.getElementById('timerPauseBtn');
+      const timerResetBtn = document.getElementById('timerResetBtn');
+
       const artModal = document.getElementById('artModal');
       const darkModeToggle = document.getElementById('darkModeToggle');
       const bgFileInput = document.getElementById('bgFileInput');
@@ -1365,6 +1624,7 @@
       const dimValLabel = document.getElementById('dimValLabel');
 
       const resetModal = document.getElementById('resetModal');
+      const resetTimersCheck = document.getElementById('resetTimersCheck');
       const confirmResetBtn = document.getElementById('confirmResetBtn');
       const toastEl = document.getElementById('toast');
 
@@ -1379,6 +1639,160 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
       }
+
+      // ===================================================================
+      // 4-PLAYER TURN TIMER LOGIC
+      // ===================================================================
+      function formatClock(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        const pad = n => String(n).padStart(2, '0');
+        return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${mins}:${pad(secs)}`;
+      }
+
+      function getLiveMs(idx) {
+        let base = state.timersMs[idx] || 0;
+        if (state.timerRunning && state.activePlayer === idx && state.turnStartedAt !== null) {
+          base += Math.max(0, Date.now() - state.turnStartedAt);
+        }
+        return base;
+      }
+
+      function bankElapsedTime() {
+        if (state.timerRunning && state.activePlayer !== null && state.turnStartedAt !== null) {
+          const delta = Math.max(0, Date.now() - state.turnStartedAt);
+          state.timersMs[state.activePlayer] += delta;
+          state.turnStartedAt = Date.now();
+        }
+      }
+
+      function advanceTurnOnRoll() {
+        const prevPlayer = state.activePlayer;
+        const prevRunning = state.timerRunning;
+        bankElapsedTime();
+        if (state.activePlayer === null) {
+          state.activePlayer = 0;
+        } else {
+          state.activePlayer = (state.activePlayer + 1) % 4;
+        }
+        state.timerRunning = true;
+        state.turnStartedAt = Date.now();
+        return { prevPlayer, prevRunning };
+      }
+
+      function setActivePlayerManual(idx) {
+        bankElapsedTime();
+        state.activePlayer = idx;
+        state.timerRunning = true;
+        state.turnStartedAt = Date.now();
+        renderTimersOnly();
+        renderTimerModal();
+        safeSave();
+      }
+
+      function toggleTimerPause() {
+        if (state.activePlayer === null) {
+          state.activePlayer = 0;
+          state.timerRunning = true;
+          state.turnStartedAt = Date.now();
+        } else if (state.timerRunning) {
+          bankElapsedTime();
+          state.timerRunning = false;
+          state.turnStartedAt = null;
+        } else {
+          state.timerRunning = true;
+          state.turnStartedAt = Date.now();
+        }
+        renderTimersOnly();
+        renderTimerModal();
+        safeSave();
+      }
+
+      function resetAllTimers() {
+        state.timersMs = [0, 0, 0, 0];
+        state.activePlayer = null;
+        state.timerRunning = false;
+        state.turnStartedAt = null;
+        renderTimersOnly();
+        if (timerModal.classList.contains('open')) renderTimerModal();
+        safeSave();
+      }
+
+      function renderTimersOnly() {
+        diamondCenterPip.classList.toggle('running', state.timerRunning);
+        diamondCenterPip.textContent = state.timerRunning ? '▶' : (state.activePlayer !== null ? '⏸' : '⏱');
+
+        for (let i = 0; i < 4; i++) {
+          const isAct = state.activePlayer === i;
+          dNodes[i].classList.toggle('active', isAct);
+          dNames[i].textContent = state.players[i];
+          dTimes[i].textContent = formatClock(getLiveMs(i));
+        }
+
+        if (timerModal.classList.contains('open')) {
+          const readouts = timerRowsWrap.querySelectorAll('.timer-readout');
+          readouts.forEach((el, i) => { el.textContent = formatClock(getLiveMs(i)); });
+        }
+      }
+
+      function renderTimerModal() {
+        timerRowsWrap.innerHTML = '';
+        for (let i = 0; i < 4; i++) {
+          const isAct = state.activePlayer === i;
+          const row = document.createElement('div');
+          row.className = 'timer-player-row' + (isAct ? ' active' : '');
+
+          const corner = document.createElement('span');
+          corner.className = 'corner-tag';
+          corner.textContent = CORNER_LABELS[i];
+
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'timer-name-input';
+          inp.value = state.players[i];
+          inp.maxLength = 14;
+          inp.placeholder = DEFAULT_PLAYERS[i];
+          inp.addEventListener('input', () => {
+            state.players[i] = inp.value.trim() || DEFAULT_PLAYERS[i];
+            dNames[i].textContent = state.players[i];
+            safeSave();
+          });
+
+          const readout = document.createElement('span');
+          readout.className = 'timer-readout';
+          readout.textContent = formatClock(getLiveMs(i));
+
+          const setBtn = document.createElement('button');
+          setBtn.type = 'button';
+          setBtn.className = 'timer-set-btn' + (isAct ? ' is-active' : '');
+          setBtn.textContent = isAct ? 'Active' : 'Turn';
+          setBtn.addEventListener('click', () => {
+            vibrate(6);
+            setActivePlayerManual(i);
+          });
+
+          row.appendChild(corner);
+          row.appendChild(inp);
+          row.appendChild(readout);
+          row.appendChild(setBtn);
+          timerRowsWrap.appendChild(row);
+        }
+
+        if (state.timerRunning) {
+          timerPauseBtn.textContent = '⏸ Pause Clock';
+        } else if (state.activePlayer !== null) {
+          timerPauseBtn.textContent = '▶ Resume Clock';
+        } else {
+          timerPauseBtn.textContent = '▶ Start Player 1';
+        }
+      }
+
+      // Live 250ms ticker for smooth clock updates
+      setInterval(() => {
+        if (state.timerRunning) renderTimersOnly();
+      }, 250);
 
       // ===================================================================
       // SYNTHESIZED WOODEN-TABLE DICE SOUND (100% Offline Web Audio API)
@@ -1397,7 +1811,6 @@
 
       function playWoodenKnock(ctx, time, gainPeak, pitchHz) {
         try {
-          // Short filtered noise burst (die edge impact)
           const bufLen = Math.floor(ctx.sampleRate * 0.032);
           const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
           const data = buf.getChannelData(0);
@@ -1422,7 +1835,6 @@
           g.connect(ctx.destination);
           src.start(time);
 
-          // Resonant wooden body thud
           const osc = ctx.createOscillator();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(pitchHz * 0.42, time);
@@ -1444,7 +1856,6 @@
         const ctx = ensureAudio();
         if (!ctx) return;
         const now = ctx.currentTime;
-        // Multi-bounce clatter sequence of two dice hitting wood
         const hits = [
           { t: 0.00, v: 0.55, f: 1150 },
           { t: 0.05, v: 0.48, f: 1420 },
@@ -1467,7 +1878,7 @@
       }
 
       // ===================================================================
-      // RENDER PIP DICE
+      // RENDER PIP DICE, CHITS, AND HISTOGRAM
       // ===================================================================
       function buildPipGrid(container, pipClass) {
         container.innerHTML = '';
@@ -1478,7 +1889,7 @@
         }
       }
 
-      function setDieFace(container, value, pipClass) {
+      function setDieFace(container, value) {
         const pips = container.children;
         const activeSet = new Set(PIP_MAP[value] || []);
         for (let i = 0; i < 9; i++) {
@@ -1490,13 +1901,11 @@
         }
       }
 
-      // Build static pip grids once
       buildPipGrid(miniDie1, 'mini-pip');
       buildPipGrid(miniDie2, 'mini-pip');
       buildPipGrid(bigDie1, 'big-pip');
       buildPipGrid(bigDie2, 'big-pip');
 
-      // Build bottom Catan chits once
       function buildChits() {
         chitsRow1.innerHTML = '';
         chitsRow2.innerHTML = '';
@@ -1514,24 +1923,20 @@
         }
       }
 
-      // Build histogram columns & x-axis once
       const barFillEls = {};
       const barCountEls = {};
       const barColEls = {};
 
       function buildChartScaffold() {
-        // Remove existing bar columns if any
         barsArea.querySelectorAll('.bar-col').forEach(el => el.remove());
         xAxis.innerHTML = '';
 
         for (let n = 2; n <= 12; n++) {
           const col = document.createElement('div');
           col.className = 'bar-col';
-          col.dataset.num = String(n);
 
           const cnt = document.createElement('div');
           cnt.className = 'bar-count';
-          cnt.textContent = '';
 
           const fill = document.createElement('div');
           fill.className = 'bar-fill zero' + (n === 6 || n === 8 ? ' crimson' : n === 7 ? ' robber' : '');
@@ -1571,7 +1976,14 @@
       }
 
       function recordRoll(sum, d1, d2) {
-        state.rolls.push({ sum, d1, d2 });
+        const turnPrev = advanceTurnOnRoll();
+        state.rolls.push({
+          sum,
+          d1,
+          d2,
+          prevPlayer: turnPrev.prevPlayer,
+          prevRunning: turnPrev.prevRunning
+        });
         selectedNum = sum;
         render();
       }
@@ -1608,24 +2020,22 @@
 
       function render() {
         applyStyle();
+        renderTimersOnly();
 
         const total = state.rolls.length;
         totalRollsEl.textContent = total;
         undoBtn.disabled = total === 0;
         expectedToggleBtn.classList.toggle('on', state.showExpected);
 
-        // Count frequencies
         const counts = {};
         for (let n = 2; n <= 12; n++) counts[n] = 0;
         state.rolls.forEach(r => { counts[r.sum]++; });
 
-        // Max Y-axis scale (must fit both actual max bar AND expected 7 peak)
         let maxActual = 0;
         for (let n = 2; n <= 12; n++) if (counts[n] > maxActual) maxActual = counts[n];
         const expectedPeak = total * (6 / 36);
         const yMax = Math.max(4, Math.ceil(Math.max(maxActual, state.showExpected ? expectedPeak : 0) * 1.15));
 
-        // Update bars
         for (let n = 2; n <= 12; n++) {
           const c = counts[n];
           barCountEls[n].textContent = c > 0 ? c : '';
@@ -1641,13 +2051,12 @@
           barColEls[n].classList.toggle('selected', selectedNum === n);
         }
 
-        // Update Expected 2d6 Triangular Overlay SVG
         if (state.showExpected && total > 0) {
           const pts = [];
           let circles = '';
           for (let n = 2; n <= 12; n++) {
             const idx = n - 2;
-            const x = idx * 100 + 50; // center of each of the 11 columns in 0..1100 viewBox
+            const x = idx * 100 + 50;
             const expVal = total * (WAYS[n] / 36);
             const y = 1000 - Math.min(980, (expVal / yMax) * 1000);
             pts.push(`${x},${y.toFixed(1)}`);
@@ -1661,7 +2070,6 @@
           expectedSvg.innerHTML = '';
         }
 
-        // Hot & Cold Insights (after 5+ rolls)
         insightsRow.innerHTML = '';
         if (total >= 5) {
           let hotNum = null, hotDiff = -Infinity;
@@ -1685,12 +2093,11 @@
           }
         }
 
-        // Recent Rolls Ticker (newest on left)
         recentStrip.innerHTML = '';
         if (total === 0) {
           const lbl = document.createElement('span');
           lbl.className = 'recent-label';
-          lbl.textContent = 'Tap a Catan chit below or press Roll 2d6';
+          lbl.textContent = 'Tap a Catan chit below or press Roll';
           recentStrip.appendChild(lbl);
         } else {
           const lbl = document.createElement('span');
@@ -1709,23 +2116,21 @@
           });
         }
 
-        // Mini Dice Badge (Upper-Right)
         const lastVirtual = getLastVirtualRoll();
         if (lastVirtual) {
           miniDiceBadge.classList.remove('empty');
-          setDieFace(miniDie1, lastVirtual.d1, 'mini-pip');
-          setDieFace(miniDie2, lastVirtual.d2, 'mini-pip');
+          setDieFace(miniDie1, lastVirtual.d1);
+          setDieFace(miniDie2, lastVirtual.d2);
           miniSum.textContent = lastVirtual.sum;
           miniSum.classList.toggle('crimson', lastVirtual.sum === 6 || lastVirtual.sum === 8);
         } else {
           miniDiceBadge.classList.add('empty');
-          setDieFace(miniDie1, 5, 'mini-pip');
-          setDieFace(miniDie2, 2, 'mini-pip');
+          setDieFace(miniDie1, 5);
+          setDieFace(miniDie2, 2);
           miniSum.textContent = '—';
           miniSum.classList.remove('crimson');
         }
 
-        // Detail Strip
         if (selectedNum !== null && total > 0) {
           const c = counts[selectedNum];
           const actPct = ((c / total) * 100).toFixed(1);
@@ -1740,7 +2145,7 @@
         } else {
           detailStrip.innerHTML = `
             <span>Tap any bar to compare actual vs. expected odds</span>
-            <span style="color: var(--expected-line);">━ Expected (2d6)</span>
+            <span style="color: var(--expected-line);">━ Expected</span>
           `;
         }
 
@@ -1768,7 +2173,8 @@
         if (sum === 6 || sum === 8) sumChit.classList.add('crimson');
         else if (sum === 7) sumChit.classList.add('robber');
         sumChitDots.textContent = sum === 7 ? '⚔️ ROBBER!' : DOTS[sum];
-        diceBreakdown.textContent = `${d1} + ${d2} = ${sum}${sum === 7 ? ' · Move the Robber!' : ''}`;
+        const turnTag = state.activePlayer !== null ? ` · ${state.players[state.activePlayer]}'s turn` : '';
+        diceBreakdown.textContent = `${d1} + ${d2} = ${sum}${sum === 7 ? ' · Move the Robber!' : turnTag}`;
       }
 
       function startAutoShrinkTimer() {
@@ -1816,7 +2222,6 @@
         diceOverlay.classList.remove('shrinking');
         diceOverlay.classList.add('open');
 
-        // Restart CSS tumble animations cleanly
         bigDie1.classList.remove('rolling-1', 'settled-1');
         bigDie2.classList.remove('rolling-2', 'settled-2');
         void bigDie1.offsetWidth;
@@ -1826,26 +2231,26 @@
         sumChitNum.textContent = '…';
         sumChitDots.textContent = 'ROLLING';
         sumChit.classList.remove('crimson', 'robber');
-        diceBreakdown.textContent = 'Rolling 2d6...';
+        diceBreakdown.textContent = 'Rolling dice...';
         countdownFill.style.width = '100%';
         countdownText.textContent = 'Shrinking to corner in 15s';
 
         let ticks = 0;
         rollAnimInterval = setInterval(() => {
           ticks++;
-          setDieFace(bigDie1, Math.floor(Math.random() * 6) + 1, 'big-pip');
-          setDieFace(bigDie2, Math.floor(Math.random() * 6) + 1, 'big-pip');
+          setDieFace(bigDie1, Math.floor(Math.random() * 6) + 1);
+          setDieFace(bigDie2, Math.floor(Math.random() * 6) + 1);
           if (ticks >= 8) {
             clearInterval(rollAnimInterval);
             rollAnimInterval = null;
-            setDieFace(bigDie1, finalD1, 'big-pip');
-            setDieFace(bigDie2, finalD2, 'big-pip');
+            setDieFace(bigDie1, finalD1);
+            setDieFace(bigDie2, finalD2);
             bigDie1.classList.remove('rolling-1');
             bigDie2.classList.remove('rolling-2');
             bigDie1.classList.add('settled-1');
             bigDie2.classList.add('settled-2');
-            updateBigSumChit(finalD1, finalD2);
             recordRoll(finalSum, finalD1, finalD2);
+            updateBigSumChit(finalD1, finalD2);
             startAutoShrinkTimer();
           }
         }, 75);
@@ -1862,8 +2267,8 @@
         bigDie2.classList.remove('rolling-2');
         bigDie1.classList.add('settled-1');
         bigDie2.classList.add('settled-2');
-        setDieFace(bigDie1, last.d1, 'big-pip');
-        setDieFace(bigDie2, last.d2, 'big-pip');
+        setDieFace(bigDie1, last.d1);
+        setDieFace(bigDie2, last.d2);
         updateBigSumChit(last.d1, last.d2);
         startAutoShrinkTimer();
       }
@@ -1883,6 +2288,7 @@
         state.showExpected = !state.showExpected;
         vibrate(6);
         render();
+        showToast(state.showExpected ? 'Expected line shown' : 'Expected line hidden');
       });
 
       soundBtn.addEventListener('click', () => {
@@ -1894,7 +2300,13 @@
 
       undoBtn.addEventListener('click', () => {
         if (state.rolls.length === 0) return;
+        bankElapsedTime();
         const removed = state.rolls.pop();
+        if (removed && removed.prevPlayer !== undefined) {
+          state.activePlayer = removed.prevPlayer;
+          state.timerRunning = Boolean(removed.prevRunning) && state.activePlayer !== null;
+          state.turnStartedAt = state.timerRunning ? Date.now() : null;
+        }
         vibrate(10);
         if (state.rolls.length === 0) selectedNum = null;
         render();
@@ -1912,20 +2324,46 @@
         });
       });
 
-      [artModal, resetModal].forEach(m => {
+      [timerModal, artModal, resetModal].forEach(m => {
         m.addEventListener('click', (e) => { if (e.target === m) closeModal(m); });
       });
 
+      diamondTimerBtn.addEventListener('click', () => {
+        vibrate(6);
+        renderTimerModal();
+        openModal(timerModal);
+      });
+
+      timerPauseBtn.addEventListener('click', () => {
+        vibrate(6);
+        toggleTimerPause();
+      });
+
+      timerResetBtn.addEventListener('click', () => {
+        vibrate(10);
+        resetAllTimers();
+        showToast('Player timers reset');
+      });
+
       artBtn.addEventListener('click', () => openModal(artModal));
-      resetBtn.addEventListener('click', () => openModal(resetModal));
+      resetBtn.addEventListener('click', () => {
+        resetTimersCheck.checked = true;
+        openModal(resetModal);
+      });
 
       confirmResetBtn.addEventListener('click', () => {
         state.rolls = [];
         selectedNum = null;
+        if (resetTimersCheck.checked) {
+          state.timersMs = [0, 0, 0, 0];
+          state.activePlayer = null;
+          state.timerRunning = false;
+          state.turnStartedAt = null;
+        }
         closeModal(resetModal);
         vibrate(12);
         render();
-        showToast('Histogram cleared');
+        showToast(resetTimersCheck.checked ? 'Rolls & timers cleared' : 'Rolls cleared');
       });
 
       darkModeToggle.addEventListener('change', () => {
@@ -1957,6 +2395,14 @@
       dimSlider.addEventListener('input', () => {
         state.bgDim = parseInt(dimSlider.value, 10) || 0;
         render();
+      });
+
+      // Persist elapsed clock if user backgrounds/closes app
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && state.timerRunning) {
+          bankElapsedTime();
+          safeSave();
+        }
       });
 
       // PWA Install & Service Worker
