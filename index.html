@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Catan Roll Histogram</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#92400e" id="metaThemeColor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Catan Rolls" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+
+  <style>
+    /* =====================================================================
+       CUSTOMIZE HERE — Easy Theme Knobs (Edit right in GitHub anytime!)
+       ===================================================================== */
+    :root {
+      --app-bg: #f6efe2;
+      --surface: rgba(255, 252, 245, 0.92);
+      --surface-solid: #fffcf5;
+      --surface-alt: rgba(245, 236, 218, 0.85);
+      --border: #dfd1b8;
+      --border-strong: #c8b491;
+      --text: #291d12;
+      --text-muted: #6e5a44;
+      --text-faint: #9c8870;
+      --header-bg: linear-gradient(135deg, #92400e 0%, #78350f 100%);
+      --header-text: #fffbeb;
+      --accent: #b45309;
+      --accent-hover: #d97706;
+      --crimson: #b91c1c;
+      --crimson-soft: #fee2e2;
+      --robber: #334155;
+      --robber-soft: #e2e8f0;
+      --bar-wheat: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      --bar-crimson: linear-gradient(180deg, #ef4444 0%, #991b1b 100%);
+      --bar-robber: linear-gradient(180deg, #475569 0%, #1e293b 100%);
+      --expected-line: #1d4ed8;
+      --chit-bg: radial-gradient(circle at 35% 30%, #fffdf7 0%, #f5e6c8 100%);
+      --chit-border: #c5ad82;
+      --chit-shadow: 0 3px 0 #b89d70, 0 4px 10px rgba(41, 29, 18, 0.16);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body.dark {
+      --app-bg: #111827;
+      --surface: rgba(24, 32, 48, 0.90);
+      --surface-solid: #182030;
+      --surface-alt: rgba(31, 41, 61, 0.88);
+      --border: #334155;
+      --border-strong: #475569;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-faint: #94a3b8;
+      --header-bg: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      --header-text: #fef3c7;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --crimson: #f87171;
+      --crimson-soft: rgba(239, 68, 68, 0.22);
+      --robber: #94a3b8;
+      --robber-soft: rgba(148, 163, 184, 0.2);
+      --bar-wheat: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      --bar-crimson: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+      --bar-robber: linear-gradient(180deg, #94a3b8 0%, #475569 100%);
+      --expected-line: #60a5fa;
+      --chit-bg: radial-gradient(circle at 35% 30%, #fef9ed 0%, #ebd8b4 100%);
+      --chit-border: #a38a5e;
+      --chit-shadow: 0 3px 0 #7c6540, 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: var(--app-bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Optional Custom Art Background Layer */
+    .bg-art-layer {
+      position: fixed;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .bg-art-layer.has-art { opacity: 1; }
+
+    .bg-art-dimmer {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0);
+      z-index: 1;
+      pointer-events: none;
+      transition: background 0.2s;
+    }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 720px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    /* Subtle hex pattern backdrop when no custom image */
+    body:not(.has-custom-bg) .app {
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(245, 158, 11, 0.08), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(185, 28, 28, 0.06), transparent 45%);
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: calc(10px + var(--safe-top)) 12px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-hex {
+      width: 30px;
+      height: 30px;
+      background: rgba(254, 243, 199, 0.18);
+      border: 1.5px solid rgba(254, 243, 199, 0.45);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      flex-shrink: 0;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .status-dot.visible { opacity: 1; }
+    .status-dot.offline { background: #fbbf24; }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .top-btn {
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border-radius: 10px;
+      height: 34px;
+      padding: 0 9px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .top-btn:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.25); }
+    .top-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+    .top-btn.square { width: 34px; padding: 0; font-size: 15px; }
+    .top-btn.install-btn {
+      background: #f59e0b;
+      border-color: #fde68a;
+      color: #1c1917;
+      font-weight: 800;
+      display: none;
+    }
+    .top-btn.install-btn.show { display: inline-flex; }
+
+    /* Main Scrollable Area (Ticker + Histogram Card) */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px 10px 6px;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    /* Recent Rolls & Hot/Cold Strip */
+    .ticker-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+      backdrop-filter: blur(6px);
+    }
+
+    .ticker-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .total-badge {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .total-num {
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .insights-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .insight-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .insight-pill.hot {
+      background: rgba(239, 68, 68, 0.16);
+      color: var(--crimson);
+    }
+    .insight-pill.cold {
+      background: rgba(59, 130, 246, 0.16);
+      color: var(--expected-line);
+    }
+
+    .recent-strip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      min-height: 24px;
+    }
+    .recent-strip::-webkit-scrollbar { display: none; }
+
+    .recent-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .recent-chip {
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .recent-chip.latest {
+      transform: scale(1.06);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+    .recent-chip.is-hot {
+      background: var(--crimson-soft);
+      border-color: var(--crimson);
+      color: var(--crimson);
+    }
+    .recent-chip.is-seven {
+      background: var(--robber-soft);
+      border-color: var(--robber);
+      color: var(--robber);
+    }
+
+    /* Histogram Card */
+    .chart-card {
+      flex: 1;
+      min-height: 220px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      backdrop-filter: blur(6px);
+      position: relative;
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .chart-left-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    /* Larger Tactile Roll 2d6 Button */
+    .roll-btn {
+      border: none;
+      background: linear-gradient(135deg, #d97706 0%, #b45309 60%, #92400e 100%);
+      color: #ffffff;
+      border-radius: 13px;
+      padding: 10px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      box-shadow: 0 3px 0 #78350f, 0 5px 14px rgba(146, 64, 14, 0.32);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+    .roll-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #78350f, 0 2px 6px rgba(146, 64, 14, 0.25);
+    }
+
+    .expected-toggle {
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .expected-toggle.on {
+      border-color: var(--expected-line);
+      background: rgba(59, 130, 246, 0.14);
+      color: var(--expected-line);
+    }
+
+    /* Upper-Right Mini Dice Badge */
+    .mini-dice-badge {
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-solid);
+      border-radius: 12px;
+      padding: 5px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .mini-dice-badge.empty {
+      opacity: 0.55;
+      cursor: default;
+    }
+    .mini-dice-badge.pulse {
+      animation: badgePop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      border-color: var(--accent);
+    }
+    @keyframes badgePop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+
+    .mini-die {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: linear-gradient(145deg, #ffffff 0%, #f1e6d2 100%);
+      border: 1px solid #c7b495;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 3px;
+      gap: 1px;
+      box-shadow: inset 0 -1px 2px rgba(0,0,0,0.12);
+    }
+    .mini-pip {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #1c1917;
+      margin: auto;
+      opacity: 0;
+    }
+    .mini-pip.on { opacity: 1; }
+    .mini-pip.red { background: #dc2626; }
+
+    .mini-sum {
+      font-size: 16px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      min-width: 18px;
+      text-align: center;
+    }
+    .mini-sum.crimson { color: var(--crimson); }
+
+    /* Histogram Canvas Area */
+    .chart-stage {
+      flex: 1;
+      min-height: 145px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding-top: 14px;
+    }
+
+    .bars-area {
+      flex: 1;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      gap: 4px;
+      align-items: end;
+      border-bottom: 2px solid var(--border-strong);
+      padding: 0 2px;
+    }
+
+    .grid-lines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .grid-line {
+      width: 100%;
+      border-top: 1px dashed var(--border);
+      height: 0;
+    }
+
+    .expected-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      overflow: visible;
+    }
+
+    .bar-col {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+      z-index: 3;
+      padding: 0 1px;
+    }
+
+    .bar-col.selected::after {
+      content: "";
+      position: absolute;
+      inset: -4px -2px 0;
+      background: rgba(245, 158, 11, 0.14);
+      border-radius: 6px 6px 0 0;
+      pointer-events: none;
+    }
+
+    .bar-count {
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      margin-bottom: 2px;
+      min-height: 14px;
+      line-height: 1.1;
+    }
+
+    .bar-fill {
+      width: 100%;
+      max-width: 34px;
+      min-height: 2px;
+      border-radius: 6px 6px 2px 2px;
+      background: var(--bar-wheat);
+      transition: height 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .bar-fill.crimson { background: var(--bar-crimson); }
+    .bar-fill.robber { background: var(--bar-robber); }
+    .bar-fill.zero {
+      background: var(--border-strong);
+      opacity: 0.4;
+      height: 2px !important;
+    }
+
+    .x-axis {
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      gap: 4px;
+      padding: 4px 2px 0;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .x-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    .x-label.crimson { color: var(--crimson); }
+    .x-label.robber { color: var(--robber); }
+
+    .x-dots {
+      font-size: 7px;
+      letter-spacing: -0.5px;
+      line-height: 1;
+      color: var(--text-faint);
+      margin-top: 1px;
+    }
+    .x-dots.crimson { color: var(--crimson); opacity: 0.85; }
+
+    .detail-strip {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Bottom Catan Number Chits Keypad (Always Visible!) */
+    .chits-dock {
+      background: var(--surface);
+      border-top: 1.5px solid var(--border-strong);
+      padding: 8px 10px calc(10px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+      backdrop-filter: blur(8px);
+      z-index: 15;
+    }
+
+    .chits-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .chit-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid var(--chit-border);
+      background: var(--chit-bg);
+      box-shadow: var(--chit-shadow);
+      color: #291d12;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: transform 0.08s, box-shadow 0.08s;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 375px) {
+      .chit-btn { width: 46px; height: 46px; }
+      .chits-row { gap: 6px; }
+    }
+
+    .chit-btn:active {
+      transform: translateY(2px) scale(0.95);
+      box-shadow: 0 1px 0 #b89d70;
+    }
+
+    .chit-num {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chit-dots {
+      font-size: 8px;
+      letter-spacing: 0.5px;
+      line-height: 1;
+      margin-top: 2px;
+      color: #574530;
+    }
+
+    .chit-btn.crimson .chit-num,
+    .chit-btn.crimson .chit-dots {
+      color: #b91c1c;
+    }
+    .chit-btn.crimson {
+      border-color: #d97777;
+    }
+
+    .chit-btn.robber {
+      background: radial-gradient(circle at 35% 30%, #475569 0%, #1e293b 100%);
+      border-color: #64748b;
+      box-shadow: 0 3px 0 #0f172a, 0 4px 10px rgba(0, 0, 0, 0.3);
+      color: #f8fafc;
+    }
+    .chit-btn.robber .chit-dots {
+      font-size: 7px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #cbd5e1;
+      text-transform: uppercase;
+    }
+
+    /* =====================================================================
+       LARGE 3D VIRTUAL DICE POP-UP OVERLAY (15s Auto-Shrink)
+       ===================================================================== */
+    .dice-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 120;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+    .dice-overlay.open {
+      display: flex;
+      opacity: 1;
+    }
+    .dice-overlay.shrinking {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .dice-card {
+      width: 100%;
+      max-width: 360px;
+      background: radial-gradient(circle at 50% 25%, #fffdf7 0%, #f3e5c9 100%);
+      color: #291d12;
+      border: 3px solid #c5ad82;
+      border-radius: 26px;
+      padding: 22px 20px 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      transform: scale(0.92);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    body.dark .dice-card {
+      background: radial-gradient(circle at 50% 25%, #243047 0%, #111827 100%);
+      color: #f8fafc;
+      border-color: #64748b;
+    }
+
+    .dice-overlay.open .dice-card {
+      transform: scale(1);
+    }
+
+    .dice-overlay.shrinking .dice-card {
+      transform: translate(38vw, -36vh) scale(0.16);
+      opacity: 0;
+    }
+
+    .dice-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 8px 0;
+    }
+
+    .big-die {
+      width: 104px;
+      height: 104px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #ffffff 0%, #f7efe0 65%, #e5d5b7 100%);
+      border: 2px solid #cbb692;
+      box-shadow:
+        0 10px 22px rgba(28, 20, 10, 0.28),
+        inset 0 3px 4px rgba(255, 255, 255, 0.95),
+        inset 0 -5px 8px rgba(145, 118, 76, 0.28);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 13px;
+      gap: 6px;
+      transform: rotate(0deg);
+    }
+
+    .big-die.rolling-1 {
+      animation: tumbleLeft 0.65s cubic-bezier(0.25, 0.9, 0.3, 1.12);
+    }
+    .big-die.rolling-2 {
+      animation: tumbleRight 0.65s cubic-bezier(0.25, 0.9, 0.3, 1.12);
+    }
+
+    @keyframes tumbleLeft {
+      0% { transform: translate(-24px, -28px) rotate(-260deg) scale(0.75); }
+      45% { transform: translate(6px, 8px) rotate(-80deg) scale(1.06); }
+      72% { transform: translate(-4px, -6px) rotate(14deg) scale(0.98); }
+      100% { transform: translate(0, 0) rotate(-4deg) scale(1); }
+    }
+    @keyframes tumbleRight {
+      0% { transform: translate(26px, -22px) rotate(290deg) scale(0.75); }
+      48% { transform: translate(-6px, 10px) rotate(95deg) scale(1.06); }
+      76% { transform: translate(4px, -5px) rotate(-12deg) scale(0.98); }
+      100% { transform: translate(0, 0) rotate(5deg) scale(1); }
+    }
+
+    .big-die.settled-1 { transform: rotate(-4deg); }
+    .big-die.settled-2 { transform: rotate(5deg); }
+
+    .big-pip {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      margin: auto;
+      opacity: 0;
+      background: radial-gradient(circle at 35% 30%, #3f3f46 0%, #09090b 85%);
+      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.8);
+      transform: scale(0.6);
+      transition: opacity 0.08s, transform 0.1s;
+    }
+    .big-pip.on {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .big-pip.red {
+      background: radial-gradient(circle at 35% 30%, #ef4444 0%, #991b1b 85%);
+      width: 21px;
+      height: 21px;
+    }
+
+    .sum-chit {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 3px solid #c5ad82;
+      background: radial-gradient(circle at 35% 30%, #fffdf7 0%, #f5e6c8 100%);
+      box-shadow: 0 5px 0 #b89d70, 0 10px 22px rgba(41, 29, 18, 0.24);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #291d12;
+      transition: transform 0.2s;
+    }
+    .sum-chit.crimson {
+      border-color: #dc2626;
+      color: #b91c1c;
+    }
+    .sum-chit.robber {
+      background: radial-gradient(circle at 35% 30%, #475569 0%, #1e293b 100%);
+      border-color: #94a3b8;
+      box-shadow: 0 5px 0 #0f172a, 0 10px 22px rgba(0, 0, 0, 0.45);
+      color: #f8fafc;
+    }
+
+    .sum-chit-num {
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .sum-chit-dots {
+      font-size: 11px;
+      letter-spacing: 1px;
+      margin-top: 3px;
+      font-weight: 800;
+    }
+
+    .dice-breakdown {
+      font-size: 14px;
+      font-weight: 800;
+      opacity: 0.82;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .countdown-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: center;
+    }
+    .countdown-bar-bg {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(120, 90, 50, 0.2);
+      overflow: hidden;
+    }
+    body.dark .countdown-bar-bg { background: rgba(255, 255, 255, 0.14); }
+    .countdown-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+      border-radius: 999px;
+      transition: width 0.2s linear;
+    }
+    .countdown-text {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.7;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dice-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 10px;
+    }
+    .dice-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .dice-btn.primary {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 0 #78350f;
+    }
+    .dice-btn.primary:active { transform: translateY(2px); box-shadow: 0 1px 0 #78350f; }
+    .dice-btn.secondary {
+      background: rgba(120, 90, 50, 0.14);
+      color: inherit;
+      border: 1.5px solid rgba(120, 90, 50, 0.28);
+    }
+    body.dark .dice-btn.secondary {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Modals (Art Customizer & Reset) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 150;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface-solid);
+      color: var(--text);
+      border-radius: 18px;
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title { font-size: 16px; font-weight: 800; margin: 0; }
+    .modal-x {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .setting-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .setting-label { font-size: 14px; font-weight: 800; }
+    .setting-sub { font-size: 11px; color: var(--text-muted); line-height: 1.35; }
+
+    .btn {
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-solid);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn.danger {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+    .btn.full { width: 100%; }
+
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border-strong);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(140px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: #1c1917;
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="bg-art-layer" id="bgArtLayer"></div>
+  <div class="bg-art-dimmer" id="bgArtDimmer"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-hex" aria-hidden="true">⬡</div>
+        <div class="brand-title">Catan Rolls</div>
+        <span class="status-dot" id="statusDot" title="Offline Ready"></span>
+      </div>
+      <div class="topbar-actions">
+        <button class="top-btn install-btn" id="installBtn" type="button">⬇ Install</button>
+        <button class="top-btn square" id="soundBtn" type="button" title="Toggle Dice Sound">🔊</button>
+        <button class="top-btn" id="undoBtn" type="button" disabled title="Undo Last Roll">↩ Undo</button>
+        <button class="top-btn square" id="artBtn" type="button" title="Art & Style">🎨</button>
+        <button class="top-btn square" id="resetBtn" type="button" title="Clear Rolls">🗑</button>
+      </div>
+    </header>
+
+    <main class="main-area">
+      <!-- Ticker & Hot/Cold Strip -->
+      <section class="ticker-card">
+        <div class="ticker-top">
+          <div class="total-badge">Total Rolls <span class="total-num" id="totalRollsEl">0</span></div>
+          <div class="insights-row" id="insightsRow"></div>
+        </div>
+        <div class="recent-strip" id="recentStrip">
+          <span class="recent-label">Tap a Catan chit below or press Roll 2d6</span>
+        </div>
+      </section>
+
+      <!-- Histogram Card -->
+      <section class="chart-card">
+        <div class="chart-header">
+          <div class="chart-left-controls">
+            <button class="roll-btn" id="rollDiceBtn" type="button">🎲 Roll 2d6</button>
+            <button class="expected-toggle on" id="expectedToggleBtn" type="button">📈 Expected</button>
+          </div>
+          <button class="mini-dice-badge empty" id="miniDiceBadge" type="button" title="Tap to enlarge last roll">
+            <div class="mini-die" id="miniDie1"></div>
+            <div class="mini-die" id="miniDie2"></div>
+            <span class="mini-sum" id="miniSum">—</span>
+          </button>
+        </div>
+
+        <div class="chart-stage">
+          <div class="bars-area" id="barsArea">
+            <div class="grid-lines">
+              <div class="grid-line"></div>
+              <div class="grid-line"></div>
+              <div class="grid-line"></div>
+              <div class="grid-line"></div>
+            </div>
+            <svg class="expected-svg" id="expectedSvg" viewBox="0 0 1100 1000" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="x-axis" id="xAxis"></div>
+        </div>
+
+        <div class="detail-strip" id="detailStrip">
+          <span>Tap any bar to compare actual vs. expected odds</span>
+          <span style="color: var(--expected-line);">━ Expected (2d6)</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Catan Number Chits Dock (Always Visible) -->
+    <footer class="chits-dock" aria-label="Catan Roll Entry Chits">
+      <div class="chits-row" id="chitsRow1"></div>
+      <div class="chits-row" id="chitsRow2"></div>
+    </footer>
+  </div>
+
+  <!-- Large 3D Virtual Dice Pop-Up Overlay -->
+  <div class="dice-overlay" id="diceOverlay" role="dialog" aria-modal="true" aria-label="Dice Roll Result">
+    <div class="dice-card" id="diceCard">
+      <div class="dice-stage">
+        <div class="big-die" id="bigDie1"></div>
+        <div class="big-die" id="bigDie2"></div>
+      </div>
+
+      <div class="sum-chit" id="sumChit">
+        <div class="sum-chit-num" id="sumChitNum">7</div>
+        <div class="sum-chit-dots" id="sumChitDots">⚔️ ROBBER</div>
+      </div>
+
+      <div class="dice-breakdown" id="diceBreakdown">4 + 3 = 7</div>
+
+      <div class="countdown-wrap">
+        <div class="countdown-bar-bg">
+          <div class="countdown-bar-fill" id="countdownFill"></div>
+        </div>
+        <div class="countdown-text" id="countdownText">Shrinking to corner in 15s</div>
+      </div>
+
+      <div class="dice-actions">
+        <button class="dice-btn primary" id="rollAgainBtn" type="button">🎲 Roll Again</button>
+        <button class="dice-btn secondary" id="minimizeDiceBtn" type="button">Minimize</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Art & Style Customizer Modal -->
+  <div class="modal-backdrop" id="artModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="artModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="artModalTitle">🎨 Art &amp; Style</h2>
+        <button class="modal-x" data-close="artModal" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-box">
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Tavern Night (Dark Mode)</div>
+              <div class="setting-sub">Easier on the eyes during late-night games</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="darkModeToggle" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-box">
+          <div class="setting-label">Custom Catan Background Art</div>
+          <div class="setting-sub">Pick any image or .svg from your phone/computer to set behind the histogram.</div>
+          <input type="file" id="bgFileInput" accept="image/*" style="display:none;" />
+          <div style="display:flex; gap:8px;">
+            <button class="btn primary" id="uploadBgBtn" type="button" style="flex:1;">Choose Image</button>
+            <button class="btn" id="clearBgBtn" type="button">Remove</button>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:4px; margin-top:4px;">
+            <div class="setting-row">
+              <span class="setting-sub" style="font-weight:700;">Background Dimness</span>
+              <span class="setting-sub" id="dimValLabel">35%</span>
+            </div>
+            <input type="range" id="dimSlider" min="0" max="80" value="35" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" data-close="artModal" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirm Modal -->
+  <div class="modal-backdrop" id="resetModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="resetModalTitle">Start New Catan Game?</h2>
+        <button class="modal-x" data-close="resetModal" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="setting-sub" style="font-size:13px; margin:0;">This clears all recorded rolls and resets the histogram back to zero.</p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" data-close="resetModal" type="button">Cancel</button>
+        <button class="btn danger" id="confirmResetBtn" type="button">Clear All Rolls</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'catan_roll_histogram_pwa_v1';
+      const AUTO_SHRINK_MS = 15000;
+
+      // Exact 2d6 ways out of 36 (triangular distribution: +1/36 up to 7, -1/36 down to 12)
+      const WAYS = { 2:1, 3:2, 4:3, 5:4, 6:5, 7:6, 8:5, 9:4, 10:3, 11:2, 12:1 };
+      const DOTS = { 2:'•', 3:'••', 4:'•••', 5:'••••', 6:'•••••', 7:'ROBBER', 8:'•••••', 9:'••••', 10:'•••', 11:'••', 12:'•' };
+
+      // 3x3 grid indices (0..8) for die faces 1..6
+      const PIP_MAP = {
+        1: [4],
+        2: [0, 8],
+        3: [0, 4, 8],
+        4: [0, 2, 6, 8],
+        5: [0, 2, 4, 6, 8],
+        6: [0, 2, 3, 5, 6, 8]
+      };
+
+      function defaultState() {
+        return {
+          rolls: [], // array of { sum: 2..12, d1: 1..6|null, d2: 1..6|null }
+          showExpected: true,
+          darkMode: false,
+          soundOn: true,
+          bgDataUrl: '',
+          bgDim: 35
+        };
+      }
+
+      function safeLoad() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const p = JSON.parse(raw);
+          const base = defaultState();
+          return {
+            rolls: Array.isArray(p.rolls) ? p.rolls.filter(r => r && r.sum >= 2 && r.sum <= 12) : [],
+            showExpected: p.showExpected !== undefined ? Boolean(p.showExpected) : true,
+            darkMode: Boolean(p.darkMode),
+            soundOn: p.soundOn !== undefined ? Boolean(p.soundOn) : true,
+            bgDataUrl: typeof p.bgDataUrl === 'string' ? p.bgDataUrl : '',
+            bgDim: Number.isFinite(p.bgDim) ? Math.min(80, Math.max(0, p.bgDim)) : 35
+          };
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      function safeSave() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // If custom background exceeded quota, save without bgDataUrl
+          try {
+            const slim = { ...state, bgDataUrl: '' };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+          } catch (e2) {}
+        }
+      }
+
+      let state = safeLoad();
+      let selectedNum = null;
+      let deferredInstallPrompt = null;
+      let audioCtx = null;
+
+      // Dice Overlay Timers
+      let rollAnimInterval = null;
+      let countdownInterval = null;
+      let shrinkTimeout = null;
+      let shrinkEndTimeout = null;
+      let overlayStartTime = 0;
+
+      // DOM Refs
+      const metaThemeColor = document.getElementById('metaThemeColor');
+      const statusDot = document.getElementById('statusDot');
+      const bgArtLayer = document.getElementById('bgArtLayer');
+      const bgArtDimmer = document.getElementById('bgArtDimmer');
+      const installBtn = document.getElementById('installBtn');
+      const soundBtn = document.getElementById('soundBtn');
+      const undoBtn = document.getElementById('undoBtn');
+      const artBtn = document.getElementById('artBtn');
+      const resetBtn = document.getElementById('resetBtn');
+
+      const totalRollsEl = document.getElementById('totalRollsEl');
+      const insightsRow = document.getElementById('insightsRow');
+      const recentStrip = document.getElementById('recentStrip');
+
+      const rollDiceBtn = document.getElementById('rollDiceBtn');
+      const expectedToggleBtn = document.getElementById('expectedToggleBtn');
+      const miniDiceBadge = document.getElementById('miniDiceBadge');
+      const miniDie1 = document.getElementById('miniDie1');
+      const miniDie2 = document.getElementById('miniDie2');
+      const miniSum = document.getElementById('miniSum');
+
+      const barsArea = document.getElementById('barsArea');
+      const expectedSvg = document.getElementById('expectedSvg');
+      const xAxis = document.getElementById('xAxis');
+      const detailStrip = document.getElementById('detailStrip');
+
+      const chitsRow1 = document.getElementById('chitsRow1');
+      const chitsRow2 = document.getElementById('chitsRow2');
+
+      const diceOverlay = document.getElementById('diceOverlay');
+      const bigDie1 = document.getElementById('bigDie1');
+      const bigDie2 = document.getElementById('bigDie2');
+      const sumChit = document.getElementById('sumChit');
+      const sumChitNum = document.getElementById('sumChitNum');
+      const sumChitDots = document.getElementById('sumChitDots');
+      const diceBreakdown = document.getElementById('diceBreakdown');
+      const countdownFill = document.getElementById('countdownFill');
+      const countdownText = document.getElementById('countdownText');
+      const rollAgainBtn = document.getElementById('rollAgainBtn');
+      const minimizeDiceBtn = document.getElementById('minimizeDiceBtn');
+
+      const artModal = document.getElementById('artModal');
+      const darkModeToggle = document.getElementById('darkModeToggle');
+      const bgFileInput = document.getElementById('bgFileInput');
+      const uploadBgBtn = document.getElementById('uploadBgBtn');
+      const clearBgBtn = document.getElementById('clearBgBtn');
+      const dimSlider = document.getElementById('dimSlider');
+      const dimValLabel = document.getElementById('dimValLabel');
+
+      const resetModal = document.getElementById('resetModal');
+      const confirmResetBtn = document.getElementById('confirmResetBtn');
+      const toastEl = document.getElementById('toast');
+
+      function vibrate(ms = 8) {
+        try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      // ===================================================================
+      // SYNTHESIZED WOODEN-TABLE DICE SOUND (100% Offline Web Audio API)
+      // ===================================================================
+      function ensureAudio() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playWoodenKnock(ctx, time, gainPeak, pitchHz) {
+        try {
+          // Short filtered noise burst (die edge impact)
+          const bufLen = Math.floor(ctx.sampleRate * 0.032);
+          const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.24));
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(pitchHz, time);
+          bp.Q.setValueAtTime(2.6, time);
+
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.001, time);
+          g.gain.linearRampToValueAtTime(gainPeak, time + 0.003);
+          g.gain.exponentialRampToValueAtTime(0.001, time + 0.032);
+
+          src.connect(bp);
+          bp.connect(g);
+          g.connect(ctx.destination);
+          src.start(time);
+
+          // Resonant wooden body thud
+          const osc = ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(pitchHz * 0.42, time);
+          osc.frequency.exponentialRampToValueAtTime(pitchHz * 0.18, time + 0.04);
+
+          const og = ctx.createGain();
+          og.gain.setValueAtTime(gainPeak * 0.45, time);
+          og.gain.exponentialRampToValueAtTime(0.001, time + 0.042);
+
+          osc.connect(og);
+          og.connect(ctx.destination);
+          osc.start(time);
+          osc.stop(time + 0.045);
+        } catch (e) {}
+      }
+
+      function playDiceRollSound() {
+        if (!state.soundOn) return;
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        // Multi-bounce clatter sequence of two dice hitting wood
+        const hits = [
+          { t: 0.00, v: 0.55, f: 1150 },
+          { t: 0.05, v: 0.48, f: 1420 },
+          { t: 0.12, v: 0.62, f: 980 },
+          { t: 0.19, v: 0.44, f: 1580 },
+          { t: 0.27, v: 0.50, f: 1100 },
+          { t: 0.36, v: 0.36, f: 1320 },
+          { t: 0.45, v: 0.28, f: 920 },
+          { t: 0.54, v: 0.18, f: 1250 },
+          { t: 0.61, v: 0.12, f: 1050 }
+        ];
+        hits.forEach(h => playWoodenKnock(ctx, now + h.t, h.v, h.f + (Math.random() * 140 - 70)));
+      }
+
+      function playChitTapSound() {
+        if (!state.soundOn) return;
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        playWoodenKnock(ctx, ctx.currentTime, 0.25, 1100);
+      }
+
+      // ===================================================================
+      // RENDER PIP DICE
+      // ===================================================================
+      function buildPipGrid(container, pipClass) {
+        container.innerHTML = '';
+        for (let i = 0; i < 9; i++) {
+          const dot = document.createElement('span');
+          dot.className = pipClass;
+          container.appendChild(dot);
+        }
+      }
+
+      function setDieFace(container, value, pipClass) {
+        const pips = container.children;
+        const activeSet = new Set(PIP_MAP[value] || []);
+        for (let i = 0; i < 9; i++) {
+          const el = pips[i];
+          if (!el) continue;
+          const isOn = activeSet.has(i);
+          el.classList.toggle('on', isOn);
+          el.classList.toggle('red', isOn && value === 1);
+        }
+      }
+
+      // Build static pip grids once
+      buildPipGrid(miniDie1, 'mini-pip');
+      buildPipGrid(miniDie2, 'mini-pip');
+      buildPipGrid(bigDie1, 'big-pip');
+      buildPipGrid(bigDie2, 'big-pip');
+
+      // Build bottom Catan chits once
+      function buildChits() {
+        chitsRow1.innerHTML = '';
+        chitsRow2.innerHTML = '';
+        for (let n = 2; n <= 12; n++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chit-btn' + (n === 6 || n === 8 ? ' crimson' : n === 7 ? ' robber' : '');
+          btn.innerHTML = `<span class="chit-num">${n}</span><span class="chit-dots">${DOTS[n]}</span>`;
+          btn.addEventListener('click', () => {
+            vibrate(8);
+            playChitTapSound();
+            recordRoll(n, null, null);
+          });
+          (n <= 7 ? chitsRow1 : chitsRow2).appendChild(btn);
+        }
+      }
+
+      // Build histogram columns & x-axis once
+      const barFillEls = {};
+      const barCountEls = {};
+      const barColEls = {};
+
+      function buildChartScaffold() {
+        // Remove existing bar columns if any
+        barsArea.querySelectorAll('.bar-col').forEach(el => el.remove());
+        xAxis.innerHTML = '';
+
+        for (let n = 2; n <= 12; n++) {
+          const col = document.createElement('div');
+          col.className = 'bar-col';
+          col.dataset.num = String(n);
+
+          const cnt = document.createElement('div');
+          cnt.className = 'bar-count';
+          cnt.textContent = '';
+
+          const fill = document.createElement('div');
+          fill.className = 'bar-fill zero' + (n === 6 || n === 8 ? ' crimson' : n === 7 ? ' robber' : '');
+          fill.style.height = '2px';
+
+          col.appendChild(cnt);
+          col.appendChild(fill);
+          col.addEventListener('click', () => selectBar(n));
+          barsArea.appendChild(col);
+
+          barColEls[n] = col;
+          barCountEls[n] = cnt;
+          barFillEls[n] = fill;
+
+          const xWrap = document.createElement('div');
+          xWrap.style.cursor = 'pointer';
+          xWrap.addEventListener('click', () => selectBar(n));
+
+          const xLbl = document.createElement('div');
+          xLbl.className = 'x-label' + (n === 6 || n === 8 ? ' crimson' : n === 7 ? ' robber' : '');
+          xLbl.textContent = n;
+
+          const xDot = document.createElement('div');
+          xDot.className = 'x-dots' + (n === 6 || n === 8 ? ' crimson' : '');
+          xDot.textContent = n === 7 ? '⚔' : DOTS[n];
+
+          xWrap.appendChild(xLbl);
+          xWrap.appendChild(xDot);
+          xAxis.appendChild(xWrap);
+        }
+      }
+
+      function selectBar(n) {
+        selectedNum = (selectedNum === n) ? null : n;
+        vibrate(5);
+        render();
+      }
+
+      function recordRoll(sum, d1, d2) {
+        state.rolls.push({ sum, d1, d2 });
+        selectedNum = sum;
+        render();
+      }
+
+      function applyStyle() {
+        document.body.classList.toggle('dark', state.darkMode);
+        darkModeToggle.checked = state.darkMode;
+        metaThemeColor.setAttribute('content', state.darkMode ? '#0f172a' : '#92400e');
+        soundBtn.textContent = state.soundOn ? '🔊' : '🔇';
+
+        if (state.bgDataUrl) {
+          document.body.classList.add('has-custom-bg');
+          bgArtLayer.style.backgroundImage = `url("${state.bgDataUrl}")`;
+          bgArtLayer.classList.add('has-art');
+          bgArtDimmer.style.background = `rgba(15, 23, 42, ${state.bgDim / 100})`;
+        } else {
+          document.body.classList.remove('has-custom-bg');
+          bgArtLayer.style.backgroundImage = '';
+          bgArtLayer.classList.remove('has-art');
+          bgArtDimmer.style.background = 'rgba(15, 23, 42, 0)';
+        }
+        dimSlider.value = state.bgDim;
+        dimValLabel.textContent = `${state.bgDim}%`;
+      }
+
+      function getLastVirtualRoll() {
+        for (let i = state.rolls.length - 1; i >= 0; i--) {
+          if (state.rolls[i].d1 !== null && state.rolls[i].d2 !== null) {
+            return state.rolls[i];
+          }
+        }
+        return null;
+      }
+
+      function render() {
+        applyStyle();
+
+        const total = state.rolls.length;
+        totalRollsEl.textContent = total;
+        undoBtn.disabled = total === 0;
+        expectedToggleBtn.classList.toggle('on', state.showExpected);
+
+        // Count frequencies
+        const counts = {};
+        for (let n = 2; n <= 12; n++) counts[n] = 0;
+        state.rolls.forEach(r => { counts[r.sum]++; });
+
+        // Max Y-axis scale (must fit both actual max bar AND expected 7 peak)
+        let maxActual = 0;
+        for (let n = 2; n <= 12; n++) if (counts[n] > maxActual) maxActual = counts[n];
+        const expectedPeak = total * (6 / 36);
+        const yMax = Math.max(4, Math.ceil(Math.max(maxActual, state.showExpected ? expectedPeak : 0) * 1.15));
+
+        // Update bars
+        for (let n = 2; n <= 12; n++) {
+          const c = counts[n];
+          barCountEls[n].textContent = c > 0 ? c : '';
+          const fill = barFillEls[n];
+          if (c === 0) {
+            fill.classList.add('zero');
+            fill.style.height = '2px';
+          } else {
+            fill.classList.remove('zero');
+            const pct = Math.min(100, (c / yMax) * 100);
+            fill.style.height = `${Math.max(4, pct)}%`;
+          }
+          barColEls[n].classList.toggle('selected', selectedNum === n);
+        }
+
+        // Update Expected 2d6 Triangular Overlay SVG
+        if (state.showExpected && total > 0) {
+          const pts = [];
+          let circles = '';
+          for (let n = 2; n <= 12; n++) {
+            const idx = n - 2;
+            const x = idx * 100 + 50; // center of each of the 11 columns in 0..1100 viewBox
+            const expVal = total * (WAYS[n] / 36);
+            const y = 1000 - Math.min(980, (expVal / yMax) * 1000);
+            pts.push(`${x},${y.toFixed(1)}`);
+            circles += `<circle cx="${x}" cy="${y.toFixed(1)}" r="13" fill="var(--surface-solid)" stroke="var(--expected-line)" stroke-width="6" />`;
+          }
+          expectedSvg.innerHTML = `
+            <polyline points="${pts.join(' ')}" fill="none" stroke="var(--expected-line)" stroke-width="8" stroke-dasharray="18 12" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
+            ${circles}
+          `;
+        } else {
+          expectedSvg.innerHTML = '';
+        }
+
+        // Hot & Cold Insights (after 5+ rolls)
+        insightsRow.innerHTML = '';
+        if (total >= 5) {
+          let hotNum = null, hotDiff = -Infinity;
+          let coldNum = null, coldDiff = Infinity;
+          for (let n = 2; n <= 12; n++) {
+            const diff = (counts[n] / total) - (WAYS[n] / 36);
+            if (diff > hotDiff) { hotDiff = diff; hotNum = n; }
+            if (diff < coldDiff) { coldDiff = diff; coldNum = n; }
+          }
+          if (hotNum !== null && hotDiff > 0.02) {
+            const sp = document.createElement('span');
+            sp.className = 'insight-pill hot';
+            sp.textContent = `🔥 ${hotNum} (${counts[hotNum]})`;
+            insightsRow.appendChild(sp);
+          }
+          if (coldNum !== null && coldDiff < -0.02) {
+            const sp = document.createElement('span');
+            sp.className = 'insight-pill cold';
+            sp.textContent = `❄️ ${coldNum} (${counts[coldNum]})`;
+            insightsRow.appendChild(sp);
+          }
+        }
+
+        // Recent Rolls Ticker (newest on left)
+        recentStrip.innerHTML = '';
+        if (total === 0) {
+          const lbl = document.createElement('span');
+          lbl.className = 'recent-label';
+          lbl.textContent = 'Tap a Catan chit below or press Roll 2d6';
+          recentStrip.appendChild(lbl);
+        } else {
+          const lbl = document.createElement('span');
+          lbl.className = 'recent-label';
+          lbl.textContent = 'Recent:';
+          recentStrip.appendChild(lbl);
+
+          const recent = state.rolls.slice(-14).reverse();
+          recent.forEach((r, idx) => {
+            const chip = document.createElement('span');
+            chip.className = 'recent-chip'
+              + (idx === 0 ? ' latest' : '')
+              + (r.sum === 6 || r.sum === 8 ? ' is-hot' : r.sum === 7 ? ' is-seven' : '');
+            chip.textContent = r.sum;
+            recentStrip.appendChild(chip);
+          });
+        }
+
+        // Mini Dice Badge (Upper-Right)
+        const lastVirtual = getLastVirtualRoll();
+        if (lastVirtual) {
+          miniDiceBadge.classList.remove('empty');
+          setDieFace(miniDie1, lastVirtual.d1, 'mini-pip');
+          setDieFace(miniDie2, lastVirtual.d2, 'mini-pip');
+          miniSum.textContent = lastVirtual.sum;
+          miniSum.classList.toggle('crimson', lastVirtual.sum === 6 || lastVirtual.sum === 8);
+        } else {
+          miniDiceBadge.classList.add('empty');
+          setDieFace(miniDie1, 5, 'mini-pip');
+          setDieFace(miniDie2, 2, 'mini-pip');
+          miniSum.textContent = '—';
+          miniSum.classList.remove('crimson');
+        }
+
+        // Detail Strip
+        if (selectedNum !== null && total > 0) {
+          const c = counts[selectedNum];
+          const actPct = ((c / total) * 100).toFixed(1);
+          const expCount = total * (WAYS[selectedNum] / 36);
+          const expPct = ((WAYS[selectedNum] / 36) * 100).toFixed(1);
+          const delta = c - expCount;
+          const deltaStr = `${delta >= 0 ? '+' : ''}${delta.toFixed(1)}`;
+          detailStrip.innerHTML = `
+            <span>Roll <strong>${selectedNum}</strong>: <strong>${c}</strong> (${actPct}%) · Exp: ${expCount.toFixed(1)} (${expPct}%)</span>
+            <span style="color:${delta >= 0 ? 'var(--crimson)' : 'var(--expected-line)'};">${deltaStr}</span>
+          `;
+        } else {
+          detailStrip.innerHTML = `
+            <span>Tap any bar to compare actual vs. expected odds</span>
+            <span style="color: var(--expected-line);">━ Expected (2d6)</span>
+          `;
+        }
+
+        safeSave();
+      }
+
+      // ===================================================================
+      // 3D VIRTUAL DICE POP-UP + 15-SECOND AUTO-SHRINK
+      // ===================================================================
+      function clearDiceTimers() {
+        clearInterval(rollAnimInterval);
+        clearInterval(countdownInterval);
+        clearTimeout(shrinkTimeout);
+        clearTimeout(shrinkEndTimeout);
+        rollAnimInterval = null;
+        countdownInterval = null;
+        shrinkTimeout = null;
+        shrinkEndTimeout = null;
+      }
+
+      function updateBigSumChit(d1, d2) {
+        const sum = d1 + d2;
+        sumChitNum.textContent = sum;
+        sumChit.classList.remove('crimson', 'robber');
+        if (sum === 6 || sum === 8) sumChit.classList.add('crimson');
+        else if (sum === 7) sumChit.classList.add('robber');
+        sumChitDots.textContent = sum === 7 ? '⚔️ ROBBER!' : DOTS[sum];
+        diceBreakdown.textContent = `${d1} + ${d2} = ${sum}${sum === 7 ? ' · Move the Robber!' : ''}`;
+      }
+
+      function startAutoShrinkTimer() {
+        clearInterval(countdownInterval);
+        clearTimeout(shrinkTimeout);
+        overlayStartTime = Date.now();
+        countdownFill.style.width = '100%';
+        countdownText.textContent = 'Shrinking to corner in 15s';
+
+        countdownInterval = setInterval(() => {
+          const elapsed = Date.now() - overlayStartTime;
+          const remaining = Math.max(0, AUTO_SHRINK_MS - elapsed);
+          const pct = (remaining / AUTO_SHRINK_MS) * 100;
+          countdownFill.style.width = `${pct}%`;
+          const secs = Math.ceil(remaining / 1000);
+          countdownText.textContent = secs > 0 ? `Shrinking to corner in ${secs}s` : 'Shrinking...';
+        }, 120);
+
+        shrinkTimeout = setTimeout(() => {
+          shrinkDiceToCorner();
+        }, AUTO_SHRINK_MS);
+      }
+
+      function shrinkDiceToCorner() {
+        clearDiceTimers();
+        if (!diceOverlay.classList.contains('open')) return;
+        diceOverlay.classList.add('shrinking');
+        shrinkEndTimeout = setTimeout(() => {
+          diceOverlay.classList.remove('open', 'shrinking');
+          miniDiceBadge.classList.remove('pulse');
+          void miniDiceBadge.offsetWidth;
+          miniDiceBadge.classList.add('pulse');
+        }, 360);
+      }
+
+      function triggerVirtualRoll() {
+        clearDiceTimers();
+        vibrate(14);
+        playDiceRollSound();
+
+        const finalD1 = Math.floor(Math.random() * 6) + 1;
+        const finalD2 = Math.floor(Math.random() * 6) + 1;
+        const finalSum = finalD1 + finalD2;
+
+        diceOverlay.classList.remove('shrinking');
+        diceOverlay.classList.add('open');
+
+        // Restart CSS tumble animations cleanly
+        bigDie1.classList.remove('rolling-1', 'settled-1');
+        bigDie2.classList.remove('rolling-2', 'settled-2');
+        void bigDie1.offsetWidth;
+        bigDie1.classList.add('rolling-1');
+        bigDie2.classList.add('rolling-2');
+
+        sumChitNum.textContent = '…';
+        sumChitDots.textContent = 'ROLLING';
+        sumChit.classList.remove('crimson', 'robber');
+        diceBreakdown.textContent = 'Rolling 2d6...';
+        countdownFill.style.width = '100%';
+        countdownText.textContent = 'Shrinking to corner in 15s';
+
+        let ticks = 0;
+        rollAnimInterval = setInterval(() => {
+          ticks++;
+          setDieFace(bigDie1, Math.floor(Math.random() * 6) + 1, 'big-pip');
+          setDieFace(bigDie2, Math.floor(Math.random() * 6) + 1, 'big-pip');
+          if (ticks >= 8) {
+            clearInterval(rollAnimInterval);
+            rollAnimInterval = null;
+            setDieFace(bigDie1, finalD1, 'big-pip');
+            setDieFace(bigDie2, finalD2, 'big-pip');
+            bigDie1.classList.remove('rolling-1');
+            bigDie2.classList.remove('rolling-2');
+            bigDie1.classList.add('settled-1');
+            bigDie2.classList.add('settled-2');
+            updateBigSumChit(finalD1, finalD2);
+            recordRoll(finalSum, finalD1, finalD2);
+            startAutoShrinkTimer();
+          }
+        }, 75);
+      }
+
+      function reopenLastVirtualRoll() {
+        const last = getLastVirtualRoll();
+        if (!last) return;
+        clearDiceTimers();
+        vibrate(6);
+        diceOverlay.classList.remove('shrinking');
+        diceOverlay.classList.add('open');
+        bigDie1.classList.remove('rolling-1');
+        bigDie2.classList.remove('rolling-2');
+        bigDie1.classList.add('settled-1');
+        bigDie2.classList.add('settled-2');
+        setDieFace(bigDie1, last.d1, 'big-pip');
+        setDieFace(bigDie2, last.d2, 'big-pip');
+        updateBigSumChit(last.d1, last.d2);
+        startAutoShrinkTimer();
+      }
+
+      // ===================================================================
+      // EVENT LISTENERS
+      // ===================================================================
+      rollDiceBtn.addEventListener('click', triggerVirtualRoll);
+      rollAgainBtn.addEventListener('click', triggerVirtualRoll);
+      minimizeDiceBtn.addEventListener('click', shrinkDiceToCorner);
+      diceOverlay.addEventListener('click', (e) => {
+        if (e.target === diceOverlay) shrinkDiceToCorner();
+      });
+      miniDiceBadge.addEventListener('click', reopenLastVirtualRoll);
+
+      expectedToggleBtn.addEventListener('click', () => {
+        state.showExpected = !state.showExpected;
+        vibrate(6);
+        render();
+      });
+
+      soundBtn.addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        vibrate(6);
+        render();
+        showToast(state.soundOn ? 'Dice sound on' : 'Dice sound muted');
+      });
+
+      undoBtn.addEventListener('click', () => {
+        if (state.rolls.length === 0) return;
+        const removed = state.rolls.pop();
+        vibrate(10);
+        if (state.rolls.length === 0) selectedNum = null;
+        render();
+        showToast(`Undid roll ${removed.sum}`);
+      });
+
+      // Modals
+      function openModal(el) { el.classList.add('open'); }
+      function closeModal(el) { el.classList.remove('open'); }
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.close);
+          if (target) closeModal(target);
+        });
+      });
+
+      [artModal, resetModal].forEach(m => {
+        m.addEventListener('click', (e) => { if (e.target === m) closeModal(m); });
+      });
+
+      artBtn.addEventListener('click', () => openModal(artModal));
+      resetBtn.addEventListener('click', () => openModal(resetModal));
+
+      confirmResetBtn.addEventListener('click', () => {
+        state.rolls = [];
+        selectedNum = null;
+        closeModal(resetModal);
+        vibrate(12);
+        render();
+        showToast('Histogram cleared');
+      });
+
+      darkModeToggle.addEventListener('change', () => {
+        state.darkMode = darkModeToggle.checked;
+        render();
+      });
+
+      uploadBgBtn.addEventListener('click', () => bgFileInput.click());
+
+      bgFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.bgDataUrl = String(reader.result || '');
+          render();
+          showToast('Background updated!');
+        };
+        reader.readAsDataURL(file);
+        bgFileInput.value = '';
+      });
+
+      clearBgBtn.addEventListener('click', () => {
+        state.bgDataUrl = '';
+        render();
+        showToast('Background removed');
+      });
+
+      dimSlider.addEventListener('input', () => {
+        state.bgDim = parseInt(dimSlider.value, 10) || 0;
+        render();
+      });
+
+      // PWA Install & Service Worker
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        installBtn.classList.add('show');
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installBtn.classList.remove('show');
+          showToast('Installing Catan Rolls app...');
+        }
+        deferredInstallPrompt = null;
+      });
+
+      window.addEventListener('appinstalled', () => {
+        installBtn.classList.remove('show');
+        showToast('Catan Rolls installed!');
+      });
+
+      function updateOnlineDot() {
+        if (!navigator.onLine) {
+          statusDot.classList.add('visible', 'offline');
+          statusDot.title = 'Offline Mode (Saving Locally)';
+        } else {
+          statusDot.classList.remove('offline');
+          statusDot.title = 'Offline Ready';
+        }
+      }
+
+      window.addEventListener('online', updateOnlineDot);
+      window.addEventListener('offline', updateOnlineDot);
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js')
+            .then(() => {
+              statusDot.classList.add('visible');
+              updateOnlineDot();
+            })
+            .catch(() => {});
+        });
+      }
+
+      // Initialize
+      buildChits();
+      buildChartScaffold();
+      render();
+      updateOnlineDot();
+    })();
+  </script>
+</body>
+</html>
