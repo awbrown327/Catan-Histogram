@@ -33,6 +33,9 @@
       --accent: #b45309;
       --accent-hover: #d97706;
       --accent-soft: #fef3c7;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #b45309;
       --crimson: #b91c1c;
       --crimson-soft: #fee2e2;
       --robber: #334155;
@@ -63,6 +66,9 @@
       --accent: #f59e0b;
       --accent-hover: #fbbf24;
       --accent-soft: rgba(245, 158, 11, 0.2);
+      --warn-bg: rgba(245, 158, 11, 0.18);
+      --warn-border: #f59e0b;
+      --warn-text: #fcd34d;
       --crimson: #f87171;
       --crimson-soft: rgba(239, 68, 68, 0.22);
       --robber: #94a3b8;
@@ -234,7 +240,7 @@
     }
     .top-btn.install-btn.show { display: inline-flex; }
 
-    /* Main Scrollable Area (Ticker + Histogram Card) */
+    /* Main Area */
     .main-area {
       flex: 1;
       display: flex;
@@ -305,6 +311,46 @@
       color: var(--expected-line);
     }
 
+    /* Minimized Robber Banner (shown inside ticker if user clicks Hide on Robber pop-up) */
+    .robber-mini-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
+      color: #f8fafc;
+      border: 1.5px solid #f59e0b;
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .robber-mini-bar.show { display: flex; }
+    .robber-mini-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+      min-width: 0;
+    }
+    .robber-mini-clock {
+      color: #fbbf24;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .robber-mini-done {
+      border: none;
+      background: #10b981;
+      color: #ffffff;
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     .recent-strip {
       display: flex;
       align-items: center;
@@ -356,7 +402,7 @@
     /* Histogram Card */
     .chart-card {
       flex: 1;
-      min-height: 240px;
+      min-height: 246px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -381,9 +427,9 @@
     .diamond-timer-btn {
       position: relative;
       flex: 1;
-      max-width: 218px;
-      min-width: 170px;
-      height: 98px;
+      max-width: 236px;
+      min-width: 184px;
+      height: 106px;
       border: 1.5px solid var(--border-strong);
       border-radius: 14px;
       background: var(--surface-alt);
@@ -407,27 +453,48 @@
       pointer-events: none;
     }
 
-    .diamond-center-pip {
+    /* Live "This Turn" Stopwatch Pill in the Center of the Diamond */
+    .diamond-center-pill {
       position: absolute;
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: 22px;
+      min-width: 44px;
       height: 22px;
-      border-radius: 50%;
+      padding: 0 7px;
+      border-radius: 999px;
       background: var(--surface-solid);
       border: 1.5px solid var(--border-strong);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 10px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
       color: var(--text-muted);
       pointer-events: none;
-      z-index: 2;
+      z-index: 4;
+      white-space: nowrap;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     }
-    .diamond-center-pip.running {
+    .diamond-center-pill.running {
       border-color: var(--accent);
       color: var(--accent);
+    }
+    .diamond-center-pill.turn-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+    .diamond-center-pill.turn-over {
+      background: var(--crimson-soft);
+      border-color: var(--crimson);
+      color: var(--crimson);
+    }
+    .diamond-center-pill.robber-hold {
+      background: #1e293b;
+      border-color: #f59e0b;
+      color: #fbbf24;
     }
 
     .d-node {
@@ -436,37 +503,55 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 2px 6px;
+      padding: 2px 5px;
       border-radius: 8px;
       background: var(--surface-solid);
       border: 1.5px solid var(--border);
-      min-width: 60px;
-      max-width: 78px;
+      min-width: 58px;
+      max-width: 72px;
       z-index: 3;
       transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
     }
-    .d-node.pos-0 { top: 4px; left: 50%; transform: translateX(-50%); }
-    .d-node.pos-1 { right: 5px; top: 50%; transform: translateY(-50%); }
-    .d-node.pos-2 { bottom: 4px; left: 50%; transform: translateX(-50%); }
-    .d-node.pos-3 { left: 5px; top: 50%; transform: translateY(-50%); }
+    .d-node.pos-0 { top: 3px; left: 50%; transform: translateX(-50%); }
+    .d-node.pos-1 { right: 4px; top: 50%; transform: translateY(-50%); }
+    .d-node.pos-2 { bottom: 3px; left: 50%; transform: translateX(-50%); }
+    .d-node.pos-3 { left: 4px; top: 50%; transform: translateY(-50%); }
+
+    @media (max-width: 375px) {
+      .d-node { min-width: 52px; max-width: 64px; padding: 2px 4px; }
+      .d-name { max-width: 56px; }
+      .diamond-center-pill { min-width: 40px; padding: 0 5px; font-size: 9.5px; }
+    }
 
     .d-node.active {
       background: var(--accent-soft);
       border-color: var(--accent);
       box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.24);
     }
+    .d-node.low {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+    .d-node.low .d-time { color: var(--warn-text); }
+    .d-node.overtime {
+      background: var(--crimson-soft);
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.22);
+    }
+    .d-node.overtime .d-name,
+    .d-node.overtime .d-time { color: var(--crimson); }
 
     .d-name {
       font-size: 10px;
       font-weight: 800;
       color: var(--text);
       line-height: 1.1;
-      max-width: 68px;
+      max-width: 64px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .d-node.active .d-name { color: var(--accent); }
+    .d-node.active:not(.overtime) .d-name { color: var(--accent); }
 
     .d-time {
       font-size: 11px;
@@ -475,7 +560,7 @@
       color: var(--text-muted);
       line-height: 1.15;
     }
-    .d-node.active .d-time { color: var(--text); }
+    .d-node.active:not(.low):not(.overtime) .d-time { color: var(--text); }
 
     /* Upper-Right Stacked Dice Controls */
     .dice-stack {
@@ -485,7 +570,7 @@
       justify-content: space-between;
       gap: 6px;
       flex-shrink: 0;
-      min-width: 112px;
+      min-width: 106px;
     }
 
     .mini-dice-badge {
@@ -500,7 +585,7 @@
       cursor: pointer;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
       transition: transform 0.2s, border-color 0.2s;
-      height: 40px;
+      height: 42px;
     }
     .mini-dice-badge.empty {
       opacity: 0.6;
@@ -550,7 +635,7 @@
     }
     .mini-sum.crimson { color: var(--crimson); }
 
-    /* Tactile Roll Button (Right below Mini Dice Badge) */
+    /* Tactile Roll Button */
     .roll-btn {
       flex: 1;
       border: none;
@@ -577,11 +662,11 @@
     /* Histogram Canvas Area */
     .chart-stage {
       flex: 1;
-      min-height: 118px;
+      min-height: 112px;
       position: relative;
       display: flex;
       flex-direction: column;
-      padding-top: 10px;
+      padding-top: 8px;
     }
 
     .bars-area {
@@ -1012,6 +1097,119 @@
       border-color: rgba(255, 255, 255, 0.2);
     }
 
+    /* =====================================================================
+       1-MINUTE ROBBER COUNTDOWN POP-UP (Pauses All Player Clocks)
+       ===================================================================== */
+    .robber-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.76);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 135;
+    }
+    .robber-overlay.open { display: flex; }
+
+    .robber-card {
+      width: 100%;
+      max-width: 360px;
+      background: radial-gradient(circle at 50% 18%, #334155 0%, #0f172a 100%);
+      color: #f8fafc;
+      border: 3px solid #f59e0b;
+      border-radius: 26px;
+      padding: 22px 20px 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .robber-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.6);
+      color: #fde68a;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .robber-clock-big {
+      font-size: 62px;
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    }
+    .robber-clock-big.urgent { color: #fca5a5; }
+
+    .robber-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+      line-height: 1.4;
+      max-width: 300px;
+    }
+    .robber-sub strong { color: #fde68a; }
+
+    .robber-bar-bg {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .robber-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #f59e0b 0%, #ef4444 100%);
+      border-radius: 999px;
+      transition: width 0.2s linear;
+    }
+
+    .robber-done-btn {
+      width: 100%;
+      border: none;
+      border-radius: 13px;
+      padding: 13px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 0 #047857;
+      cursor: pointer;
+    }
+    .robber-done-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #047857; }
+
+    .robber-secondary-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .robber-sec-btn {
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border-radius: 11px;
+      padding: 10px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .robber-sec-btn:active { background: rgba(255, 255, 255, 0.18); }
+
     /* Modals (Turn Timer, Art Customizer, Reset) */
     .modal-backdrop {
       position: fixed;
@@ -1021,15 +1219,15 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       z-index: 150;
     }
     .modal-backdrop.open { display: flex; }
 
     .modal {
       width: 100%;
-      max-width: 410px;
-      max-height: 88dvh;
+      max-width: 420px;
+      max-height: 90dvh;
       background: var(--surface-solid);
       color: var(--text);
       border-radius: 18px;
@@ -1057,15 +1255,15 @@
     }
 
     .modal-body {
-      padding: 14px 16px;
+      padding: 13px 15px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 10px;
     }
 
     .modal-foot {
-      padding: 12px 16px;
+      padding: 11px 15px;
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: flex-end;
@@ -1087,16 +1285,73 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .setting-label { font-size: 14px; font-weight: 800; }
+    .setting-label { font-size: 13.5px; font-weight: 800; }
     .setting-sub { font-size: 11px; color: var(--text-muted); line-height: 1.35; }
+
+    /* Mode Segmented Switch */
+    .mode-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .mode-btn {
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 9px;
+      padding: 8px 6px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .mode-btn.active {
+      background: var(--surface-solid);
+      color: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .step-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-btn:active { background: var(--accent-soft); }
+    .step-val {
+      min-width: 48px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
 
     /* Turn Timer Modal Rows */
     .timer-player-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 12px;
+      gap: 7px;
+      padding: 7px 9px;
+      border-radius: 11px;
       background: var(--surface-alt);
       border: 1.5px solid var(--border);
     }
@@ -1104,13 +1359,17 @@
       border-color: var(--accent);
       background: var(--accent-soft);
     }
+    .timer-player-row.overtime {
+      border-color: var(--crimson);
+      background: var(--crimson-soft);
+    }
 
     .corner-tag {
       font-size: 10px;
       font-weight: 800;
       text-transform: uppercase;
       color: var(--text-muted);
-      width: 34px;
+      width: 32px;
       text-align: center;
       flex-shrink: 0;
     }
@@ -1118,13 +1377,13 @@
     .timer-name-input {
       flex: 1;
       min-width: 0;
-      height: 36px;
+      height: 34px;
       border-radius: 9px;
       border: 1.5px solid var(--border-strong);
       background: var(--surface-solid);
       color: var(--text);
       padding: 0 9px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       user-select: text;
       -webkit-user-select: text;
@@ -1132,22 +1391,24 @@
     .timer-name-input:focus { outline: none; border-color: var(--accent); }
 
     .timer-readout {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 900;
       font-variant-numeric: tabular-nums;
       min-width: 48px;
       text-align: right;
       color: var(--text);
     }
+    .timer-readout.low { color: var(--warn-text); }
+    .timer-readout.overtime { color: var(--crimson); }
 
     .timer-set-btn {
       border: 1.5px solid var(--border-strong);
       background: var(--surface-solid);
       color: var(--text);
       border-radius: 9px;
-      height: 34px;
+      height: 32px;
       padding: 0 9px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
@@ -1187,7 +1448,7 @@
       background: var(--surface-solid);
       color: var(--text);
       border-radius: 11px;
-      padding: 9px 14px;
+      padding: 9px 13px;
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
@@ -1197,11 +1458,17 @@
       border-color: var(--accent);
       color: #ffffff;
     }
+    .btn.soft-accent {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
     .btn.danger {
       background: #dc2626;
       border-color: #dc2626;
       color: #ffffff;
     }
+    .btn.full { width: 100%; }
 
     .switch {
       position: relative;
@@ -1267,7 +1534,7 @@
       <div class="topbar-actions">
         <button class="top-btn install-btn" id="installBtn" type="button">⬇ Install</button>
         <button class="top-btn square expected-icon on" id="expectedToggleBtn" type="button" title="Toggle Expected Distribution Line">📈</button>
-        <button class="top-btn square" id="soundBtn" type="button" title="Toggle Dice Sound">🔊</button>
+        <button class="top-btn square" id="soundBtn" type="button" title="Toggle Sound">🔊</button>
         <button class="top-btn" id="undoBtn" type="button" disabled title="Undo Last Roll">↩</button>
         <button class="top-btn square" id="artBtn" type="button" title="Art & Style">🎨</button>
         <button class="top-btn square" id="resetBtn" type="button" title="Clear Rolls">🗑</button>
@@ -1281,6 +1548,17 @@
           <div class="total-badge">Total Rolls <span class="total-num" id="totalRollsEl">0</span></div>
           <div class="insights-row" id="insightsRow"></div>
         </div>
+
+        <!-- Minimized Robber Banner (visible when Robber pop-up is hidden) -->
+        <div class="robber-mini-bar" id="robberMiniBar" role="button" tabindex="0">
+          <div class="robber-mini-left">
+            <span>⚔️ Robber:</span>
+            <span class="robber-mini-clock" id="robberMiniClock">1:00</span>
+            <span style="opacity:0.8; font-weight:600;">(Clocks paused)</span>
+          </div>
+          <button class="robber-mini-done" id="robberMiniDoneBtn" type="button">✓ Done</button>
+        </div>
+
         <div class="recent-strip" id="recentStrip">
           <span class="recent-label">Tap a Catan chit below or press Roll</span>
         </div>
@@ -1289,27 +1567,27 @@
       <!-- Histogram Card -->
       <section class="chart-card">
         <div class="chart-header">
-          <!-- Upper Left: 4-Player Diamond Turn Timer -->
-          <button class="diamond-timer-btn" id="diamondTimerBtn" type="button" title="Tap to edit player names or control timers">
-            <svg class="diamond-bg-svg" viewBox="0 0 220 98" preserveAspectRatio="none" aria-hidden="true">
-              <polygon points="110,16 184,49 110,82 36,49" fill="none" stroke="var(--border-strong)" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.75" />
+          <!-- Upper Left: 4-Player Diamond Turn Timer + Live "This Turn" Stopwatch Center -->
+          <button class="diamond-timer-btn" id="diamondTimerBtn" type="button" title="Tap to edit players, mode, or chess clock settings">
+            <svg class="diamond-bg-svg" viewBox="0 0 236 106" preserveAspectRatio="none" aria-hidden="true">
+              <polygon points="118,17 196,53 118,89 40,53" fill="none" stroke="var(--border-strong)" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.75" />
             </svg>
-            <div class="diamond-center-pip" id="diamondCenterPip">⏱</div>
+            <div class="diamond-center-pill" id="diamondCenterPill">⏱</div>
             <div class="d-node pos-0" id="dNode0">
               <span class="d-name" id="dName0">Player 1</span>
-              <span class="d-time" id="dTime0">0:00</span>
+              <span class="d-time" id="dTime0">10:00</span>
             </div>
             <div class="d-node pos-1" id="dNode1">
               <span class="d-name" id="dName1">Player 2</span>
-              <span class="d-time" id="dTime1">0:00</span>
+              <span class="d-time" id="dTime1">10:00</span>
             </div>
             <div class="d-node pos-2" id="dNode2">
               <span class="d-name" id="dName2">Player 3</span>
-              <span class="d-time" id="dTime2">0:00</span>
+              <span class="d-time" id="dTime2">10:00</span>
             </div>
             <div class="d-node pos-3" id="dNode3">
               <span class="d-name" id="dName3">Player 4</span>
-              <span class="d-time" id="dTime3">0:00</span>
+              <span class="d-time" id="dTime3">10:00</span>
             </div>
           </button>
 
@@ -1380,7 +1658,27 @@
     </div>
   </div>
 
-  <!-- 4-Player Turn Timer Editor Modal -->
+  <!-- 1-Minute Robber Countdown Pop-Up -->
+  <div class="robber-overlay" id="robberOverlay" role="dialog" aria-modal="true" aria-label="Robber Countdown">
+    <div class="robber-card">
+      <div class="robber-pill" id="robberPill">⚔️ 7 Rolled — Robber</div>
+      <div class="robber-clock-big" id="robberClockBig">1:00</div>
+      <div class="robber-sub" id="robberSub">
+        Discard over 7 cards &amp; move the Robber.<br>
+        <strong>All player clocks are paused.</strong>
+      </div>
+      <div class="robber-bar-bg">
+        <div class="robber-bar-fill" id="robberBarFill"></div>
+      </div>
+      <button class="robber-done-btn" id="robberDoneBtn" type="button">✓ Done — Resume Turn</button>
+      <div class="robber-secondary-row">
+        <button class="robber-sec-btn" id="robberAdd30Btn" type="button">＋30 sec</button>
+        <button class="robber-sec-btn" id="robberHideBtn" type="button">Hide to Banner</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4-Player Turn Timer & Chess Clock Editor Modal -->
   <div class="modal-backdrop" id="timerModal">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="timerModalTitle">
       <div class="modal-head">
@@ -1388,8 +1686,47 @@
         <button class="modal-x" data-close="timerModal" type="button">✕</button>
       </div>
       <div class="modal-body">
-        <div class="setting-sub">Each roll automatically shifts the clock clockwise (Top → Right → Bottom → Left). Edit names or tap a player to set their turn:</div>
-        <div id="timerRowsWrap" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <!-- Chess Clock vs Count Up Switch -->
+        <div class="mode-seg">
+          <button class="mode-btn active" id="modeChessBtn" type="button">⏳ Chess Clock</button>
+          <button class="mode-btn" id="modeCountUpBtn" type="button">⏱ Count Up</button>
+        </div>
+
+        <!-- Chess Clock Settings -->
+        <div class="setting-box" id="chessSettingsBox">
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Starting Bank</div>
+              <div class="setting-sub">Total game time per player</div>
+            </div>
+            <div class="stepper">
+              <button class="step-btn" id="startMinMinus" type="button">−</button>
+              <span class="step-val" id="startMinVal">10m</span>
+              <button class="step-btn" id="startMinPlus" type="button">＋</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Turn Bonus</div>
+              <div class="setting-sub">Added to bank after each turn</div>
+            </div>
+            <div class="stepper">
+              <button class="step-btn" id="bonusSecMinus" type="button">−</button>
+              <span class="step-val" id="bonusSecVal">+35s</span>
+              <button class="step-btn" id="bonusSecPlus" type="button">＋</button>
+            </div>
+          </div>
+
+          <button class="btn soft-accent full" id="add5AllBtn" type="button">＋5 min to All Players</button>
+        </div>
+
+        <div class="setting-sub">
+          Turns shift clockwise on every roll (Top → Right → Bot → Left). Center badge tracks the current turn; rolling a 7 pauses clocks for 1:00.
+        </div>
+
+        <div id="timerRowsWrap" style="display:flex; flex-direction:column; gap:7px;"></div>
+
         <div class="timer-controls-row">
           <button class="btn primary" id="timerPauseBtn" type="button">⏸ Pause Clock</button>
           <button class="btn" id="timerResetBtn" type="button">↺ Reset Timers</button>
@@ -1456,7 +1793,7 @@
         <p class="setting-sub" style="font-size:13px; margin:0;">This clears all recorded rolls and resets the histogram back to zero.</p>
         <label class="checkbox-row">
           <input type="checkbox" id="resetTimersCheck" checked />
-          <span>Also reset player timers to 0:00</span>
+          <span>Also reset player timers</span>
         </label>
       </div>
       <div class="modal-foot">
@@ -1470,8 +1807,12 @@
 
   <script>
     (() => {
-      const STORAGE_KEY = 'catan_roll_histogram_pwa_v2';
+      const STORAGE_KEY = 'catan_roll_histogram_pwa_v3';
       const AUTO_SHRINK_MS = 15000;
+      const ROBBER_DEFAULT_MS = 60000;
+      const LOW_TIME_MS = 120000;   // 2:00 warning threshold
+      const TURN_WARN_MS = 120000;  // 2:00 single-turn highlight
+      const TURN_OVER_MS = 180000;  // 3:00 single-turn red highlight
       const CORNER_LABELS = ['Top', 'Right', 'Bot', 'Left'];
       const DEFAULT_PLAYERS = ['Player 1', 'Player 2', 'Player 3', 'Player 4'];
 
@@ -1490,31 +1831,55 @@
 
       function defaultState() {
         return {
-          rolls: [], // { sum, d1, d2, prevPlayer, prevRunning }
+          rolls: [], // { sum, d1, d2, prevSnap }
           showExpected: true,
           darkMode: false,
           soundOn: true,
           bgDataUrl: '',
           bgDim: 35,
           players: [...DEFAULT_PLAYERS],
-          timersMs: [0, 0, 0, 0],
-          activePlayer: null, // 0..3 or null before first roll
+          timerMode: 'chess',       // 'chess' | 'up'
+          chessStartMin: 10,        // default 10 minutes
+          chessBonusSec: 35,        // default +35 seconds per turn
+          elapsedMs: [0, 0, 0, 0],  // total elapsed time spent by each player
+          bonusCount: [0, 0, 0, 0], // completed turns credited with turn bonus
+          extraMs: [0, 0, 0, 0],    // extra time from "+5 min to All"
+          overtimeChiming: [false, false, false, false],
+          activePlayer: null,       // 0..3 or null before first roll
           timerRunning: false,
-          turnStartedAt: null
+          turnStartedAt: null,
+          thisTurnBaseMs: 0
         };
       }
 
       function safeLoad() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('catan_roll_histogram_pwa_v1');
+          const raw = localStorage.getItem(STORAGE_KEY)
+            || localStorage.getItem('catan_roll_histogram_pwa_v2')
+            || localStorage.getItem('catan_roll_histogram_pwa_v1');
           if (!raw) return defaultState();
           const p = JSON.parse(raw);
           const players = Array.isArray(p.players) && p.players.length === 4
             ? p.players.map((nm, i) => (typeof nm === 'string' && nm.trim()) ? nm.trim() : DEFAULT_PLAYERS[i])
             : [...DEFAULT_PLAYERS];
-          const timersMs = Array.isArray(p.timersMs) && p.timersMs.length === 4
-            ? p.timersMs.map(v => (typeof v === 'number' && Number.isFinite(v) && v >= 0) ? v : 0)
+
+          const rawElapsed = Array.isArray(p.elapsedMs) ? p.elapsedMs : (Array.isArray(p.timersMs) ? p.timersMs : [0, 0, 0, 0]);
+          const elapsedMs = rawElapsed.length === 4
+            ? rawElapsed.map(v => (typeof v === 'number' && Number.isFinite(v) && v >= 0) ? v : 0)
             : [0, 0, 0, 0];
+
+          const bonusCount = Array.isArray(p.bonusCount) && p.bonusCount.length === 4
+            ? p.bonusCount.map(v => (Number.isInteger(v) && v >= 0) ? v : 0)
+            : [0, 0, 0, 0];
+
+          const extraMs = Array.isArray(p.extraMs) && p.extraMs.length === 4
+            ? p.extraMs.map(v => (typeof v === 'number' && Number.isFinite(v) && v >= 0) ? v : 0)
+            : [0, 0, 0, 0];
+
+          const overtimeChiming = Array.isArray(p.overtimeChiming) && p.overtimeChiming.length === 4
+            ? p.overtimeChiming.map(Boolean)
+            : [false, false, false, false];
+
           const activePlayer = (Number.isInteger(p.activePlayer) && p.activePlayer >= 0 && p.activePlayer <= 3)
             ? p.activePlayer : null;
           const timerRunning = Boolean(p.timerRunning) && activePlayer !== null;
@@ -1529,10 +1894,18 @@
             bgDataUrl: typeof p.bgDataUrl === 'string' ? p.bgDataUrl : '',
             bgDim: Number.isFinite(p.bgDim) ? Math.min(80, Math.max(0, p.bgDim)) : 35,
             players,
-            timersMs,
+            timerMode: p.timerMode === 'up' ? 'up' : 'chess',
+            chessStartMin: Number.isInteger(p.chessStartMin) ? Math.min(60, Math.max(1, p.chessStartMin)) : 10,
+            chessBonusSec: Number.isInteger(p.chessBonusSec) ? Math.min(180, Math.max(0, p.chessBonusSec)) : 35,
+            elapsedMs,
+            bonusCount,
+            extraMs,
+            overtimeChiming,
             activePlayer,
             timerRunning,
-            turnStartedAt
+            turnStartedAt,
+            thisTurnBaseMs: (typeof p.thisTurnBaseMs === 'number' && Number.isFinite(p.thisTurnBaseMs) && p.thisTurnBaseMs >= 0)
+              ? p.thisTurnBaseMs : 0
           };
         } catch (e) {
           return defaultState();
@@ -1560,7 +1933,15 @@
       let countdownInterval = null;
       let shrinkTimeout = null;
       let shrinkEndTimeout = null;
+      let robberDelayTimeout = null;
       let overlayStartTime = 0;
+
+      // Robber Countdown State (transient per 7 roll)
+      let robberActive = false;
+      let robberHidden = false;
+      let robberEndTime = 0;
+      let robberDurationMs = ROBBER_DEFAULT_MS;
+      let robberDiceDetail = null;
 
       // DOM Refs
       const metaThemeColor = document.getElementById('metaThemeColor');
@@ -1576,10 +1957,13 @@
 
       const totalRollsEl = document.getElementById('totalRollsEl');
       const insightsRow = document.getElementById('insightsRow');
+      const robberMiniBar = document.getElementById('robberMiniBar');
+      const robberMiniClock = document.getElementById('robberMiniClock');
+      const robberMiniDoneBtn = document.getElementById('robberMiniDoneBtn');
       const recentStrip = document.getElementById('recentStrip');
 
       const diamondTimerBtn = document.getElementById('diamondTimerBtn');
-      const diamondCenterPip = document.getElementById('diamondCenterPip');
+      const diamondCenterPill = document.getElementById('diamondCenterPill');
       const dNodes = [0, 1, 2, 3].map(i => document.getElementById('dNode' + i));
       const dNames = [0, 1, 2, 3].map(i => document.getElementById('dName' + i));
       const dTimes = [0, 1, 2, 3].map(i => document.getElementById('dTime' + i));
@@ -1610,7 +1994,26 @@
       const rollAgainBtn = document.getElementById('rollAgainBtn');
       const minimizeDiceBtn = document.getElementById('minimizeDiceBtn');
 
+      const robberOverlay = document.getElementById('robberOverlay');
+      const robberPill = document.getElementById('robberPill');
+      const robberClockBig = document.getElementById('robberClockBig');
+      const robberSub = document.getElementById('robberSub');
+      const robberBarFill = document.getElementById('robberBarFill');
+      const robberDoneBtn = document.getElementById('robberDoneBtn');
+      const robberAdd30Btn = document.getElementById('robberAdd30Btn');
+      const robberHideBtn = document.getElementById('robberHideBtn');
+
       const timerModal = document.getElementById('timerModal');
+      const modeChessBtn = document.getElementById('modeChessBtn');
+      const modeCountUpBtn = document.getElementById('modeCountUpBtn');
+      const chessSettingsBox = document.getElementById('chessSettingsBox');
+      const startMinMinus = document.getElementById('startMinMinus');
+      const startMinPlus = document.getElementById('startMinPlus');
+      const startMinVal = document.getElementById('startMinVal');
+      const bonusSecMinus = document.getElementById('bonusSecMinus');
+      const bonusSecPlus = document.getElementById('bonusSecPlus');
+      const bonusSecVal = document.getElementById('bonusSecVal');
+      const add5AllBtn = document.getElementById('add5AllBtn');
       const timerRowsWrap = document.getElementById('timerRowsWrap');
       const timerPauseBtn = document.getElementById('timerPauseBtn');
       const timerResetBtn = document.getElementById('timerResetBtn');
@@ -1637,165 +2040,11 @@
         toastEl.textContent = msg;
         toastEl.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300);
       }
 
       // ===================================================================
-      // 4-PLAYER TURN TIMER LOGIC
-      // ===================================================================
-      function formatClock(ms) {
-        const totalSec = Math.max(0, Math.floor(ms / 1000));
-        const hrs = Math.floor(totalSec / 3600);
-        const mins = Math.floor((totalSec % 3600) / 60);
-        const secs = totalSec % 60;
-        const pad = n => String(n).padStart(2, '0');
-        return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${mins}:${pad(secs)}`;
-      }
-
-      function getLiveMs(idx) {
-        let base = state.timersMs[idx] || 0;
-        if (state.timerRunning && state.activePlayer === idx && state.turnStartedAt !== null) {
-          base += Math.max(0, Date.now() - state.turnStartedAt);
-        }
-        return base;
-      }
-
-      function bankElapsedTime() {
-        if (state.timerRunning && state.activePlayer !== null && state.turnStartedAt !== null) {
-          const delta = Math.max(0, Date.now() - state.turnStartedAt);
-          state.timersMs[state.activePlayer] += delta;
-          state.turnStartedAt = Date.now();
-        }
-      }
-
-      function advanceTurnOnRoll() {
-        const prevPlayer = state.activePlayer;
-        const prevRunning = state.timerRunning;
-        bankElapsedTime();
-        if (state.activePlayer === null) {
-          state.activePlayer = 0;
-        } else {
-          state.activePlayer = (state.activePlayer + 1) % 4;
-        }
-        state.timerRunning = true;
-        state.turnStartedAt = Date.now();
-        return { prevPlayer, prevRunning };
-      }
-
-      function setActivePlayerManual(idx) {
-        bankElapsedTime();
-        state.activePlayer = idx;
-        state.timerRunning = true;
-        state.turnStartedAt = Date.now();
-        renderTimersOnly();
-        renderTimerModal();
-        safeSave();
-      }
-
-      function toggleTimerPause() {
-        if (state.activePlayer === null) {
-          state.activePlayer = 0;
-          state.timerRunning = true;
-          state.turnStartedAt = Date.now();
-        } else if (state.timerRunning) {
-          bankElapsedTime();
-          state.timerRunning = false;
-          state.turnStartedAt = null;
-        } else {
-          state.timerRunning = true;
-          state.turnStartedAt = Date.now();
-        }
-        renderTimersOnly();
-        renderTimerModal();
-        safeSave();
-      }
-
-      function resetAllTimers() {
-        state.timersMs = [0, 0, 0, 0];
-        state.activePlayer = null;
-        state.timerRunning = false;
-        state.turnStartedAt = null;
-        renderTimersOnly();
-        if (timerModal.classList.contains('open')) renderTimerModal();
-        safeSave();
-      }
-
-      function renderTimersOnly() {
-        diamondCenterPip.classList.toggle('running', state.timerRunning);
-        diamondCenterPip.textContent = state.timerRunning ? '▶' : (state.activePlayer !== null ? '⏸' : '⏱');
-
-        for (let i = 0; i < 4; i++) {
-          const isAct = state.activePlayer === i;
-          dNodes[i].classList.toggle('active', isAct);
-          dNames[i].textContent = state.players[i];
-          dTimes[i].textContent = formatClock(getLiveMs(i));
-        }
-
-        if (timerModal.classList.contains('open')) {
-          const readouts = timerRowsWrap.querySelectorAll('.timer-readout');
-          readouts.forEach((el, i) => { el.textContent = formatClock(getLiveMs(i)); });
-        }
-      }
-
-      function renderTimerModal() {
-        timerRowsWrap.innerHTML = '';
-        for (let i = 0; i < 4; i++) {
-          const isAct = state.activePlayer === i;
-          const row = document.createElement('div');
-          row.className = 'timer-player-row' + (isAct ? ' active' : '');
-
-          const corner = document.createElement('span');
-          corner.className = 'corner-tag';
-          corner.textContent = CORNER_LABELS[i];
-
-          const inp = document.createElement('input');
-          inp.type = 'text';
-          inp.className = 'timer-name-input';
-          inp.value = state.players[i];
-          inp.maxLength = 14;
-          inp.placeholder = DEFAULT_PLAYERS[i];
-          inp.addEventListener('input', () => {
-            state.players[i] = inp.value.trim() || DEFAULT_PLAYERS[i];
-            dNames[i].textContent = state.players[i];
-            safeSave();
-          });
-
-          const readout = document.createElement('span');
-          readout.className = 'timer-readout';
-          readout.textContent = formatClock(getLiveMs(i));
-
-          const setBtn = document.createElement('button');
-          setBtn.type = 'button';
-          setBtn.className = 'timer-set-btn' + (isAct ? ' is-active' : '');
-          setBtn.textContent = isAct ? 'Active' : 'Turn';
-          setBtn.addEventListener('click', () => {
-            vibrate(6);
-            setActivePlayerManual(i);
-          });
-
-          row.appendChild(corner);
-          row.appendChild(inp);
-          row.appendChild(readout);
-          row.appendChild(setBtn);
-          timerRowsWrap.appendChild(row);
-        }
-
-        if (state.timerRunning) {
-          timerPauseBtn.textContent = '⏸ Pause Clock';
-        } else if (state.activePlayer !== null) {
-          timerPauseBtn.textContent = '▶ Resume Clock';
-        } else {
-          timerPauseBtn.textContent = '▶ Start Player 1';
-        }
-      }
-
-      // Live 250ms ticker for smooth clock updates
-      setInterval(() => {
-        if (state.timerRunning) renderTimersOnly();
-      }, 250);
-
-      // ===================================================================
-      // SYNTHESIZED WOODEN-TABLE DICE SOUND (100% Offline Web Audio API)
+      // AUDIO SYNTHESIS (100% Offline Web Audio API)
       // ===================================================================
       function ensureAudio() {
         try {
@@ -1877,6 +2126,405 @@
         playWoodenKnock(ctx, ctx.currentTime, 0.25, 1100);
       }
 
+      function playSoftChime(notes = [587.33, 880]) {
+        if (!state.soundOn) return;
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            const t0 = now + idx * 0.14;
+            osc.frequency.setValueAtTime(freq, t0);
+            g.gain.setValueAtTime(0.001, t0);
+            g.gain.linearRampToValueAtTime(0.22, t0 + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.42);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + 0.45);
+          });
+        } catch (e) {}
+      }
+
+      // ===================================================================
+      // 4-PLAYER CHESS CLOCK / COUNT-UP + LIVE "THIS TURN" STOPWATCH
+      // ===================================================================
+      function formatSignedClock(ms, roundUpPositive = false) {
+        const neg = ms < 0;
+        const absMs = Math.abs(ms);
+        const totalSec = neg
+          ? Math.ceil(absMs / 1000)
+          : (roundUpPositive ? Math.ceil(absMs / 1000) : Math.floor(absMs / 1000));
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        const pad = n => String(n).padStart(2, '0');
+        const body = hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${mins}:${pad(secs)}`;
+        return neg && totalSec > 0 ? `-${body}` : body;
+      }
+
+      function getLiveElapsedMs(idx) {
+        let base = state.elapsedMs[idx] || 0;
+        if (!robberActive && state.timerRunning && state.activePlayer === idx && state.turnStartedAt !== null) {
+          base += Math.max(0, Date.now() - state.turnStartedAt);
+        }
+        return base;
+      }
+
+      function getLiveThisTurnMs() {
+        let base = state.thisTurnBaseMs || 0;
+        if (!robberActive && state.timerRunning && state.activePlayer !== null && state.turnStartedAt !== null) {
+          base += Math.max(0, Date.now() - state.turnStartedAt);
+        }
+        return base;
+      }
+
+      function getRemainingBankMs(idx) {
+        const bankTotal = (state.chessStartMin * 60000)
+          + ((state.bonusCount[idx] || 0) * state.chessBonusSec * 1000)
+          + (state.extraMs[idx] || 0);
+        return bankTotal - getLiveElapsedMs(idx);
+      }
+
+      function getDisplayTimeMs(idx) {
+        return state.timerMode === 'chess' ? getRemainingBankMs(idx) : getLiveElapsedMs(idx);
+      }
+
+      function bankElapsedTime() {
+        if (!robberActive && state.timerRunning && state.activePlayer !== null && state.turnStartedAt !== null) {
+          const delta = Math.max(0, Date.now() - state.turnStartedAt);
+          state.elapsedMs[state.activePlayer] += delta;
+          state.thisTurnBaseMs += delta;
+          state.turnStartedAt = Date.now();
+        }
+      }
+
+      function snapshotTimerState() {
+        return {
+          activePlayer: state.activePlayer,
+          timerRunning: state.timerRunning,
+          bonusCount: [...state.bonusCount],
+          thisTurnBaseMs: state.thisTurnBaseMs
+        };
+      }
+
+      function advanceTurnOnRoll(freezeForRobber = false) {
+        bankElapsedTime();
+        const prevSnap = snapshotTimerState();
+
+        // Credit the outgoing player with their turn bonus when their turn ends
+        if (state.activePlayer !== null) {
+          state.bonusCount[state.activePlayer] = (state.bonusCount[state.activePlayer] || 0) + 1;
+          if (getRemainingBankMs(state.activePlayer) > 0) {
+            state.overtimeChiming[state.activePlayer] = false;
+          }
+          state.activePlayer = (state.activePlayer + 1) % 4;
+        } else {
+          state.activePlayer = 0;
+        }
+
+        state.thisTurnBaseMs = 0;
+        if (freezeForRobber) {
+          // Clocks stay frozen until the 1-minute Robber countdown finishes
+          state.timerRunning = false;
+          state.turnStartedAt = null;
+        } else {
+          state.timerRunning = true;
+          state.turnStartedAt = Date.now();
+        }
+        return prevSnap;
+      }
+
+      function setActivePlayerManual(idx) {
+        if (robberActive) {
+          endRobberCountdown(false);
+        }
+        bankElapsedTime();
+        state.activePlayer = idx;
+        state.thisTurnBaseMs = 0;
+        state.timerRunning = true;
+        state.turnStartedAt = Date.now();
+        renderTimersOnly();
+        renderTimerModal();
+        safeSave();
+      }
+
+      function toggleTimerPause() {
+        if (robberActive) {
+          showToast('Finish or hide the Robber timer first');
+          return;
+        }
+        if (state.activePlayer === null) {
+          state.activePlayer = 0;
+          state.thisTurnBaseMs = 0;
+          state.timerRunning = true;
+          state.turnStartedAt = Date.now();
+        } else if (state.timerRunning) {
+          bankElapsedTime();
+          state.timerRunning = false;
+          state.turnStartedAt = null;
+        } else {
+          state.timerRunning = true;
+          state.turnStartedAt = Date.now();
+        }
+        renderTimersOnly();
+        renderTimerModal();
+        safeSave();
+      }
+
+      function resetAllTimers() {
+        cancelRobberCountdownSilent();
+        state.elapsedMs = [0, 0, 0, 0];
+        state.bonusCount = [0, 0, 0, 0];
+        state.extraMs = [0, 0, 0, 0];
+        state.overtimeChiming = [false, false, false, false];
+        state.activePlayer = null;
+        state.timerRunning = false;
+        state.turnStartedAt = null;
+        state.thisTurnBaseMs = 0;
+        renderTimersOnly();
+        if (timerModal.classList.contains('open')) renderTimerModal();
+        safeSave();
+      }
+
+      // ===================================================================
+      // 1-MINUTE ROBBER COUNTDOWN LOGIC (Triggered on every 7)
+      // ===================================================================
+      function cancelRobberCountdownSilent() {
+        clearTimeout(robberDelayTimeout);
+        robberDelayTimeout = null;
+        robberActive = false;
+        robberHidden = false;
+        robberDiceDetail = null;
+        robberOverlay.classList.remove('open');
+        robberMiniBar.classList.remove('show');
+      }
+
+      function startRobberCountdown(d1, d2, openImmediately = true) {
+        clearTimeout(robberDelayTimeout);
+        robberDelayTimeout = null;
+        robberActive = true;
+        robberHidden = !openImmediately;
+        robberDurationMs = ROBBER_DEFAULT_MS;
+        robberEndTime = Date.now() + ROBBER_DEFAULT_MS;
+        robberDiceDetail = (d1 !== null && d2 !== null) ? `${d1} + ${d2} = 7` : null;
+
+        // Ensure player clocks are paused during Robber resolution
+        state.timerRunning = false;
+        state.turnStartedAt = null;
+
+        updateRobberUI();
+        if (openImmediately) {
+          robberOverlay.classList.add('open');
+          robberMiniBar.classList.remove('show');
+        }
+        renderTimersOnly();
+        safeSave();
+      }
+
+      function openRobberOverlayNow() {
+        if (!robberActive) return;
+        robberHidden = false;
+        robberOverlay.classList.add('open');
+        robberMiniBar.classList.remove('show');
+        updateRobberUI();
+      }
+
+      function hideRobberToBanner() {
+        if (!robberActive) return;
+        robberHidden = true;
+        robberOverlay.classList.remove('open');
+        robberMiniBar.classList.add('show');
+        updateRobberUI();
+      }
+
+      function endRobberCountdown(playChime = true) {
+        if (!robberActive) return;
+        robberActive = false;
+        robberHidden = false;
+        robberDiceDetail = null;
+        robberOverlay.classList.remove('open');
+        robberMiniBar.classList.remove('show');
+
+        // Resume active player's clock & this-turn stopwatch automatically
+        if (state.activePlayer !== null) {
+          state.timerRunning = true;
+          state.turnStartedAt = Date.now();
+          if (playChime) {
+            vibrate([15, 35, 15]);
+            playSoftChime([523.25, 659.25, 783.99]);
+          }
+          showToast(`${state.players[state.activePlayer]}'s clock resumed`);
+        }
+        renderTimersOnly();
+        safeSave();
+      }
+
+      function updateRobberUI() {
+        if (!robberActive) return;
+        const remMs = Math.max(0, robberEndTime - Date.now());
+        if (remMs <= 0) {
+          endRobberCountdown(true);
+          return;
+        }
+        const clockStr = formatSignedClock(remMs, true);
+        robberClockBig.textContent = clockStr;
+        robberClockBig.classList.toggle('urgent', remMs <= 10000);
+        robberMiniClock.textContent = clockStr;
+
+        const pct = Math.min(100, Math.max(0, (remMs / robberDurationMs) * 100));
+        robberBarFill.style.width = `${pct}%`;
+
+        robberPill.textContent = robberDiceDetail ? `⚔️ ${robberDiceDetail} — Robber` : '⚔️ 7 Rolled — Robber';
+        const who = state.activePlayer !== null ? state.players[state.activePlayer] : 'Player 1';
+        robberSub.innerHTML =
+          `Discard over 7 cards &amp; move the Robber.<br>` +
+          `<strong>${escapeHtml(who)}'s clock is paused</strong> and resumes automatically.`;
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+      }
+
+      function renderTimersOnly() {
+        // Center "This Turn" Stopwatch / Status Pill
+        diamondCenterPill.classList.remove('running', 'turn-warn', 'turn-over', 'robber-hold');
+        if (robberActive) {
+          const remMs = Math.max(0, robberEndTime - Date.now());
+          diamondCenterPill.textContent = `⚔️ ${formatSignedClock(remMs, true)}`;
+          diamondCenterPill.classList.add('robber-hold');
+        } else if (state.activePlayer === null) {
+          diamondCenterPill.textContent = '⏱';
+        } else {
+          const turnMs = getLiveThisTurnMs();
+          const turnStr = formatSignedClock(turnMs, false);
+          diamondCenterPill.textContent = state.timerRunning ? turnStr : `⏸ ${turnStr}`;
+          if (turnMs >= TURN_OVER_MS) {
+            diamondCenterPill.classList.add('turn-over');
+          } else if (turnMs >= TURN_WARN_MS) {
+            diamondCenterPill.classList.add('turn-warn');
+          } else if (state.timerRunning) {
+            diamondCenterPill.classList.add('running');
+          }
+        }
+
+        // Four Player Corners
+        for (let i = 0; i < 4; i++) {
+          const isAct = state.activePlayer === i;
+          const dispMs = getDisplayTimeMs(i);
+          const isChess = state.timerMode === 'chess';
+          const isOvertime = isChess && dispMs <= 0;
+          const isLow = isChess && dispMs > 0 && dispMs < LOW_TIME_MS;
+
+          // Trigger soft overtime chime once when active player hits 0:00
+          if (isAct && isOvertime && state.timerRunning && !robberActive && !state.overtimeChiming[i]) {
+            state.overtimeChiming[i] = true;
+            vibrate([25, 50, 25]);
+            playSoftChime([440, 349.23]);
+            showToast(`⏰ ${state.players[i]} hit 0:00 (overtime)`);
+          }
+
+          dNodes[i].classList.toggle('active', isAct);
+          dNodes[i].classList.toggle('low', isLow);
+          dNodes[i].classList.toggle('overtime', isOvertime);
+          dNames[i].textContent = state.players[i];
+          dTimes[i].textContent = formatSignedClock(dispMs, isChess && dispMs > 0);
+        }
+
+        if (timerModal.classList.contains('open')) {
+          const readouts = timerRowsWrap.querySelectorAll('.timer-readout');
+          const rows = timerRowsWrap.querySelectorAll('.timer-player-row');
+          readouts.forEach((el, i) => {
+            const dispMs = getDisplayTimeMs(i);
+            const isChess = state.timerMode === 'chess';
+            const isOvertime = isChess && dispMs <= 0;
+            const isLow = isChess && dispMs > 0 && dispMs < LOW_TIME_MS;
+            el.textContent = formatSignedClock(dispMs, isChess && dispMs > 0);
+            el.classList.toggle('low', isLow);
+            el.classList.toggle('overtime', isOvertime);
+            if (rows[i]) rows[i].classList.toggle('overtime', isOvertime);
+          });
+        }
+      }
+
+      function renderTimerModal() {
+        const isChess = state.timerMode === 'chess';
+        modeChessBtn.classList.toggle('active', isChess);
+        modeCountUpBtn.classList.toggle('active', !isChess);
+        chessSettingsBox.style.display = isChess ? 'flex' : 'none';
+        startMinVal.textContent = `${state.chessStartMin}m`;
+        bonusSecVal.textContent = `+${state.chessBonusSec}s`;
+
+        timerRowsWrap.innerHTML = '';
+        for (let i = 0; i < 4; i++) {
+          const isAct = state.activePlayer === i;
+          const dispMs = getDisplayTimeMs(i);
+          const isOvertime = isChess && dispMs <= 0;
+          const isLow = isChess && dispMs > 0 && dispMs < LOW_TIME_MS;
+
+          const row = document.createElement('div');
+          row.className = 'timer-player-row' + (isAct ? ' active' : '') + (isOvertime ? ' overtime' : '');
+
+          const corner = document.createElement('span');
+          corner.className = 'corner-tag';
+          corner.textContent = CORNER_LABELS[i];
+
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'timer-name-input';
+          inp.value = state.players[i];
+          inp.maxLength = 14;
+          inp.placeholder = DEFAULT_PLAYERS[i];
+          inp.addEventListener('input', () => {
+            state.players[i] = inp.value.trim() || DEFAULT_PLAYERS[i];
+            dNames[i].textContent = state.players[i];
+            safeSave();
+          });
+
+          const readout = document.createElement('span');
+          readout.className = 'timer-readout' + (isLow ? ' low' : '') + (isOvertime ? ' overtime' : '');
+          readout.textContent = formatSignedClock(dispMs, isChess && dispMs > 0);
+
+          const setBtn = document.createElement('button');
+          setBtn.type = 'button';
+          setBtn.className = 'timer-set-btn' + (isAct ? ' is-active' : '');
+          setBtn.textContent = isAct ? 'Active' : 'Turn';
+          setBtn.addEventListener('click', () => {
+            vibrate(6);
+            setActivePlayerManual(i);
+          });
+
+          row.appendChild(corner);
+          row.appendChild(inp);
+          row.appendChild(readout);
+          row.appendChild(setBtn);
+          timerRowsWrap.appendChild(row);
+        }
+
+        if (robberActive) {
+          timerPauseBtn.textContent = '⚔️ Robber Active';
+        } else if (state.timerRunning) {
+          timerPauseBtn.textContent = '⏸ Pause Clock';
+        } else if (state.activePlayer !== null) {
+          timerPauseBtn.textContent = '▶ Resume Clock';
+        } else {
+          timerPauseBtn.textContent = '▶ Start Player 1';
+        }
+      }
+
+      // Live 250ms ticker for both player clocks and Robber countdown
+      setInterval(() => {
+        if (robberActive) {
+          updateRobberUI();
+          renderTimersOnly();
+        } else if (state.timerRunning) {
+          renderTimersOnly();
+        }
+      }, 250);
+
       // ===================================================================
       // RENDER PIP DICE, CHITS, AND HISTOGRAM
       // ===================================================================
@@ -1917,7 +2565,7 @@
           btn.addEventListener('click', () => {
             vibrate(8);
             playChitTapSound();
-            recordRoll(n, null, null);
+            recordRoll(n, null, null, true);
           });
           (n <= 7 ? chitsRow1 : chitsRow2).appendChild(btn);
         }
@@ -1975,16 +2623,17 @@
         render();
       }
 
-      function recordRoll(sum, d1, d2) {
-        const turnPrev = advanceTurnOnRoll();
-        state.rolls.push({
-          sum,
-          d1,
-          d2,
-          prevPlayer: turnPrev.prevPlayer,
-          prevRunning: turnPrev.prevRunning
-        });
+      function recordRoll(sum, d1, d2, openRobberImmediately = true) {
+        if (robberActive) cancelRobberCountdownSilent();
+        const isSeven = sum === 7;
+        const prevSnap = advanceTurnOnRoll(isSeven);
+
+        state.rolls.push({ sum, d1, d2, prevSnap });
         selectedNum = sum;
+
+        if (isSeven) {
+          startRobberCountdown(d1, d2, openRobberImmediately);
+        }
         render();
       }
 
@@ -2160,10 +2809,12 @@
         clearInterval(countdownInterval);
         clearTimeout(shrinkTimeout);
         clearTimeout(shrinkEndTimeout);
+        clearTimeout(robberDelayTimeout);
         rollAnimInterval = null;
         countdownInterval = null;
         shrinkTimeout = null;
         shrinkEndTimeout = null;
+        robberDelayTimeout = null;
       }
 
       function updateBigSumChit(d1, d2) {
@@ -2174,7 +2825,7 @@
         else if (sum === 7) sumChit.classList.add('robber');
         sumChitDots.textContent = sum === 7 ? '⚔️ ROBBER!' : DOTS[sum];
         const turnTag = state.activePlayer !== null ? ` · ${state.players[state.activePlayer]}'s turn` : '';
-        diceBreakdown.textContent = `${d1} + ${d2} = ${sum}${sum === 7 ? ' · Move the Robber!' : turnTag}`;
+        diceBreakdown.textContent = `${d1} + ${d2} = ${sum}${sum === 7 ? ' · Starting 1:00 Robber timer!' : turnTag}`;
       }
 
       function startAutoShrinkTimer() {
@@ -2198,7 +2849,7 @@
         }, AUTO_SHRINK_MS);
       }
 
-      function shrinkDiceToCorner() {
+      function shrinkDiceToCorner(openPendingRobber = true) {
         clearDiceTimers();
         if (!diceOverlay.classList.contains('open')) return;
         diceOverlay.classList.add('shrinking');
@@ -2207,11 +2858,15 @@
           miniDiceBadge.classList.remove('pulse');
           void miniDiceBadge.offsetWidth;
           miniDiceBadge.classList.add('pulse');
-        }, 360);
+          if (openPendingRobber && robberActive && robberHidden) {
+            openRobberOverlayNow();
+          }
+        }, 320);
       }
 
       function triggerVirtualRoll() {
         clearDiceTimers();
+        if (robberActive) cancelRobberCountdownSilent();
         vibrate(14);
         playDiceRollSound();
 
@@ -2249,9 +2904,20 @@
             bigDie2.classList.remove('rolling-2');
             bigDie1.classList.add('settled-1');
             bigDie2.classList.add('settled-2');
-            recordRoll(finalSum, finalD1, finalD2);
-            updateBigSumChit(finalD1, finalD2);
-            startAutoShrinkTimer();
+
+            if (finalSum === 7) {
+              // Pause clocks immediately, show the rolled 7 dice briefly, then open Robber pop-up
+              recordRoll(finalSum, finalD1, finalD2, false);
+              updateBigSumChit(finalD1, finalD2);
+              countdownText.textContent = 'Opening 1:00 Robber countdown...';
+              robberDelayTimeout = setTimeout(() => {
+                shrinkDiceToCorner(true);
+              }, 1450);
+            } else {
+              recordRoll(finalSum, finalD1, finalD2, false);
+              updateBigSumChit(finalD1, finalD2);
+              startAutoShrinkTimer();
+            }
           }
         }, 75);
       }
@@ -2278,11 +2944,39 @@
       // ===================================================================
       rollDiceBtn.addEventListener('click', triggerVirtualRoll);
       rollAgainBtn.addEventListener('click', triggerVirtualRoll);
-      minimizeDiceBtn.addEventListener('click', shrinkDiceToCorner);
+      minimizeDiceBtn.addEventListener('click', () => shrinkDiceToCorner(true));
       diceOverlay.addEventListener('click', (e) => {
-        if (e.target === diceOverlay) shrinkDiceToCorner();
+        if (e.target === diceOverlay) shrinkDiceToCorner(true);
       });
       miniDiceBadge.addEventListener('click', reopenLastVirtualRoll);
+
+      // Robber Overlay & Banner Controls
+      robberDoneBtn.addEventListener('click', () => {
+        vibrate(10);
+        endRobberCountdown(true);
+      });
+      robberAdd30Btn.addEventListener('click', () => {
+        if (!robberActive) return;
+        vibrate(6);
+        robberEndTime += 30000;
+        robberDurationMs = Math.max(robberDurationMs, robberEndTime - Date.now());
+        updateRobberUI();
+        showToast('Added +30s to Robber timer');
+      });
+      robberHideBtn.addEventListener('click', () => {
+        vibrate(6);
+        hideRobberToBanner();
+      });
+      robberMiniBar.addEventListener('click', (e) => {
+        if (e.target === robberMiniDoneBtn) return;
+        vibrate(6);
+        openRobberOverlayNow();
+      });
+      robberMiniDoneBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        vibrate(10);
+        endRobberCountdown(true);
+      });
 
       expectedToggleBtn.addEventListener('click', () => {
         state.showExpected = !state.showExpected;
@@ -2295,16 +2989,19 @@
         state.soundOn = !state.soundOn;
         vibrate(6);
         render();
-        showToast(state.soundOn ? 'Dice sound on' : 'Dice sound muted');
+        showToast(state.soundOn ? 'Sound on' : 'Sound muted');
       });
 
       undoBtn.addEventListener('click', () => {
         if (state.rolls.length === 0) return;
+        if (robberActive) cancelRobberCountdownSilent();
         bankElapsedTime();
         const removed = state.rolls.pop();
-        if (removed && removed.prevPlayer !== undefined) {
-          state.activePlayer = removed.prevPlayer;
-          state.timerRunning = Boolean(removed.prevRunning) && state.activePlayer !== null;
+        if (removed && removed.prevSnap) {
+          state.activePlayer = removed.prevSnap.activePlayer;
+          state.bonusCount = [...removed.prevSnap.bonusCount];
+          state.thisTurnBaseMs = removed.prevSnap.thisTurnBaseMs || 0;
+          state.timerRunning = Boolean(removed.prevSnap.timerRunning) && state.activePlayer !== null;
           state.turnStartedAt = state.timerRunning ? Date.now() : null;
         }
         vibrate(10);
@@ -2330,8 +3027,76 @@
 
       diamondTimerBtn.addEventListener('click', () => {
         vibrate(6);
+        if (robberActive && robberHidden) {
+          openRobberOverlayNow();
+          return;
+        }
         renderTimerModal();
         openModal(timerModal);
+      });
+
+      modeChessBtn.addEventListener('click', () => {
+        if (state.timerMode === 'chess') return;
+        state.timerMode = 'chess';
+        vibrate(6);
+        renderTimersOnly();
+        renderTimerModal();
+        safeSave();
+      });
+
+      modeCountUpBtn.addEventListener('click', () => {
+        if (state.timerMode === 'up') return;
+        state.timerMode = 'up';
+        vibrate(6);
+        renderTimersOnly();
+        renderTimerModal();
+        safeSave();
+      });
+
+      startMinMinus.addEventListener('click', () => {
+        if (state.chessStartMin <= 1) return;
+        state.chessStartMin--;
+        vibrate(5);
+        renderTimersOnly();
+        renderTimerModal();
+        safeSave();
+      });
+
+      startMinPlus.addEventListener('click', () => {
+        if (state.chessStartMin >= 60) return;
+        state.chessStartMin++;
+        vibrate(5);
+        renderTimersOnly();
+        renderTimerModal();
+        safeSave();
+      });
+
+      bonusSecMinus.addEventListener('click', () => {
+        state.chessBonusSec = Math.max(0, state.chessBonusSec - 5);
+        vibrate(5);
+        renderTimersOnly();
+        renderTimerModal();
+        safeSave();
+      });
+
+      bonusSecPlus.addEventListener('click', () => {
+        state.chessBonusSec = Math.min(180, state.chessBonusSec + 5);
+        vibrate(5);
+        renderTimersOnly();
+        renderTimerModal();
+        safeSave();
+      });
+
+      add5AllBtn.addEventListener('click', () => {
+        for (let i = 0; i < 4; i++) {
+          state.extraMs[i] = (state.extraMs[i] || 0) + 5 * 60000;
+          if (getRemainingBankMs(i) > 0) state.overtimeChiming[i] = false;
+        }
+        vibrate(10);
+        renderTimersOnly();
+        renderTimerModal();
+        safeSave();
+        showToast('Added +5 min to all players');
       });
 
       timerPauseBtn.addEventListener('click', () => {
@@ -2352,13 +3117,18 @@
       });
 
       confirmResetBtn.addEventListener('click', () => {
+        cancelRobberCountdownSilent();
         state.rolls = [];
         selectedNum = null;
         if (resetTimersCheck.checked) {
-          state.timersMs = [0, 0, 0, 0];
+          state.elapsedMs = [0, 0, 0, 0];
+          state.bonusCount = [0, 0, 0, 0];
+          state.extraMs = [0, 0, 0, 0];
+          state.overtimeChiming = [false, false, false, false];
           state.activePlayer = null;
           state.timerRunning = false;
           state.turnStartedAt = null;
+          state.thisTurnBaseMs = 0;
         }
         closeModal(resetModal);
         vibrate(12);
@@ -2399,7 +3169,7 @@
 
       // Persist elapsed clock if user backgrounds/closes app
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden && state.timerRunning) {
+        if (document.hidden && state.timerRunning && !robberActive) {
           bankElapsedTime();
           safeSave();
         }
